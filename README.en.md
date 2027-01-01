@@ -2,12 +2,18 @@
 
 **[Download for Mac · Apple Silicon · DMG](https://github.com/vanssui/MCP-CLVN/releases/download/v1.2.2/MCP-CLVN-1.2.2-macos-arm64.dmg)** · [SHA-256](https://github.com/vanssui/MCP-CLVN/releases/download/v1.2.2/SHA256SUMS.txt)
 
+Free · No compilation required · [First connection](#first-connection)
+
+> This build is not notarized. macOS may block first launch. [Apple guidance](https://support.apple.com/en-us/102445).
+
 [Русский](README.md) · [Playwright Extension](https://chromewebstore.google.com/detail/playwright-extension/mmlmfjhmonkocbjadbfplnigmagldckm)
 
 Connect Terminal and Chrome on your Mac to a chat. The network map shows each local service, proxy and tunnel. You can control each channel separately.
 
 **Apple silicon · macOS 14+ · 1.2.2 preview**
 Tested on a MacBook Air M2. Requires internet access, a chat workspace with custom MCP connections and permission to use OpenAI Secure MCP Tunnels. Browser control requires Google Chrome. No accounts or credentials are included.
+
+![MCP CLVN · Network](assets/network.png)
 
 ## Download and install
 

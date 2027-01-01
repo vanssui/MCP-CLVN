@@ -2,12 +2,18 @@
 
 **[Скачать для Mac · Apple Silicon · DMG](https://github.com/vanssui/MCP-CLVN/releases/download/v1.2.2/MCP-CLVN-1.2.2-macos-arm64.dmg)** · [SHA-256](https://github.com/vanssui/MCP-CLVN/releases/download/v1.2.2/SHA256SUMS.txt)
 
+Бесплатно · Без сборки из исходников · [Первый запуск](#первый-запуск)
+
+> macOS может запросить отдельное разрешение: версия без нотарификации Apple. [Что делать при предупреждении](https://support.apple.com/ru-ru/102445).
+
 [English](README.en.md) · [Playwright Extension](https://chromewebstore.google.com/detail/playwright-extension/mmlmfjhmonkocbjadbfplnigmagldckm)
 
 MCP CLVN подключает терминал и Chrome на твоём Mac к чату. На карте видно, где остановилась связь: локальная служба, браузер, прокси или туннель. Для каждого канала есть отдельное управление.
 
 **Apple Silicon · macOS 14+ · тестовая версия 1.2.2**
 Проверено на MacBook Air M2. Для работы нужны интернет, доступ к пользовательским MCP-подключениям в чате и права на Secure MCP Tunnels в OpenAI Platform. Для браузера нужен Google Chrome. Приложение не предоставляет учётную запись или ключи.
+
+![MCP CLVN · Network](assets/network.png)
 
 ## Где скачать MCP CLVN
 
