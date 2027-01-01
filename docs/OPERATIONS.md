@@ -1,4 +1,4 @@
-# McpGo — эксплуатация и восстановление
+# MCP CLVN — эксплуатация и восстановление
 
 Актуальность: 06.11.2026. Все команды ниже предназначены для Mac владельца; **не** запускайте на другом хосте без проверки путей.
 
@@ -8,7 +8,7 @@ macOS 14+, arm64 для нативной сборки, Xcode/macOS SDK, Node.js 
 
 ## Папки
 
-- Физический путь проекта: `<INSTALL_ROOT>`. Точка входа после ребрендинга: `McpGo.app`; старое `MCP Hub.app` оставлено как alias совместимости.
+- Физический путь проекта: `<INSTALL_ROOT>`. Точка входа после ребрендинга: `MCP CLVN.app`; старое `MCP Hub.app` оставлено как alias совместимости.
 - Активные LaunchAgent plist: `~/Library/LaunchAgents`; шаблоны: `launchagents/`.
 - Исполняемый скрипт терминального туннеля: `~/Library/Application Support/ChatTerminalHub/run-tunnel.sh`, с доступом владельцу.
 - Агентская SQLite БД: `messaging/data/messages.sqlite3`.
@@ -91,7 +91,7 @@ curl -fsS -H 'X-MCPHub-Client: native' http://127.0.0.1:8972/api/status
 
 При коде `127` проверьте `launchctl print`, активный plist и stderr. Проблема 06.11.2026: LaunchAgent запускал `run-tunnel.sh` напрямую с Desktop, что приводило к ошибке открытия файла, хотя вручную скрипт работал. Теперь Dashboard обеспечивает миграцию: скрипт копируется в Application Support, `ProgramArguments:0` обновляется, `WorkingDirectory` Desktop удаляется, plist проверяется и служба перерегистрируется.
 
-Используйте кнопку рестарта McpGo; для существующего процесса допустимо:
+Используйте кнопку рестарта MCP CLVN; для существующего процесса допустимо:
 ```bash
 launchctl kickstart -k "gui/$(id -u)/com.chatterminalhub.tunnel"
 ```
@@ -139,7 +139,7 @@ launchctl kickstart -k "gui/$(id -u)/com.chatterminalhub.tunnel"
 
 ## AutoSend Dev 2.0.6: защищённый Send и независимые чаты
 
-Перед отправкой McpGo дважды проверяет готовность, вводит текст в поле
+Перед отправкой MCP CLVN дважды проверяет готовность, вводит текст в поле
 личного Chrome и сохраняет durable action ID. Затем один guarded
 browser_evaluate одновременно проверяет актуальность URL, редактора,
 черновика, ответа и кнопки и выполняет ровно один DOM click. Действие

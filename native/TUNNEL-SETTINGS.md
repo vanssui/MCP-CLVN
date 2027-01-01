@@ -1,4 +1,4 @@
-> **McpGo · 06.11.2026:** актуальные архитектура и процедуры: [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md), [docs/OPERATIONS.md](../docs/OPERATIONS.md), [docs/INTERFACES.md](../docs/INTERFACES.md). Дальнейший материал может описывать исторические версии. Рабочий AutoSend использует Playwright CDP в личном Chrome; системные идентификаторы mcphub сохранены для совместимости.
+> **MCP CLVN · 06.11.2026:** актуальные архитектура и процедуры: [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md), [docs/OPERATIONS.md](../docs/OPERATIONS.md), [docs/INTERFACES.md](../docs/INTERFACES.md). Дальнейший материал может описывать исторические версии. Рабочий AutoSend использует Playwright CDP в личном Chrome; системные идентификаторы mcphub сохранены для совместимости.
 
 # MCP Hub — настройки двух Secure MCP Tunnels
 

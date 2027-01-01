@@ -1,6 +1,6 @@
-# Security policy — McpGo
+# Security policy — MCP CLVN
 
-**Project status:** pre-publication reference implementation. McpGo has not yet announced a formal public security-response program, response SLA, supported-release list, or security-contact address. Do not interpret this document as a claim of independent security certification.
+**Project status:** pre-publication reference implementation. MCP CLVN has not yet announced a formal public security-response program, response SLA, supported-release list, or security-contact address. Do not interpret this document as a claim of independent security certification.
 
 ## Security architecture
 
@@ -16,7 +16,7 @@ A dedicated confidential reporting channel is **not configured yet**. Before pub
 
 ## Supported versions
 
-No public release/version-support promise exists yet. A locally running McpGo.app is not an independently verified distribution artifact.
+No public release/version-support promise exists yet. A locally running MCP CLVN.app is not an independently verified distribution artifact.
 
 ## Cautions
 

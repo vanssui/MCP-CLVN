@@ -1,4 +1,4 @@
-# McpGo — доказательная проверка, CI и матрица E2E
+# MCP CLVN — доказательная проверка, CI и матрица E2E
 
 ## 1. Классы проверок
 
@@ -16,7 +16,7 @@
 ## 2. Текущий набор автоматических тестов (8 ноября 2026)
 
 ```bash
-cd /path/to/McpGo
+cd /path/to/MCP-CLVN
 python3 -m unittest discover -s tests -v
 python3 -m unittest discover -s messaging/tests -v
 node --test autosend/tests/*.test.mjs
@@ -43,8 +43,8 @@ node --check autosend/delivery.mjs
 node --check playwright/restricted-proxy.mjs
 bash -n playwright/start.sh playwright/start-tunnel.sh playwright/configure-tunnel.sh
 python3 -m py_compile messaging/hub.py
-plutil -lint "McpGo.app/Contents/Info.plist"
-codesign --verify --strict "McpGo.app"
+plutil -lint "MCP CLVN.app/Contents/Info.plist"
+codesign --verify --strict "MCP CLVN.app"
 ```
 
 Эта проверка не требует действующего Chrome. Но проверка `codesign` локального ad hoc bundle не устанавливает юридическую идентичность издателя.

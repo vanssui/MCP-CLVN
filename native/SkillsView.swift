@@ -13,14 +13,14 @@ private struct HubSkill: Identifiable {
         .init(id: "terminalhub-operations", name: L("Безопасный терминал","Safe terminal"),
               subtitle: L("Команды, сборки, проверка длительных jobs","Commands, builds and long-running jobs"), symbol: "terminal", tool: "ChatTerminalHub"),
         .init(id: "playwrighthub-qa", name: L("Браузерное тестирование","Browser testing"),
-              subtitle: L("UI, сети, регрессии и личный Chrome (CDP)","UI, network, regression and Chrome (CDP)"), symbol: "globe", tool: "PlaywrightHub"),
+              subtitle: L("UI, сети, регрессии и личный Chrome (Extension)","UI, network, regression and Chrome (Extension)"), symbol: "globe", tool: "PlaywrightHub"),
         .init(id: "agent-coordination", name: L("Координация агентов","Agent coordination"),
-              subtitle: L("Inbox, отчёты и передача задач","Inbox, reports and task handoff"), symbol: "person.2.wave.2", tool: "McpGo"),
+              subtitle: L("Inbox, отчёты и передача задач","Inbox, reports and task handoff"), symbol: "person.2.wave.2", tool: "MCP CLVN"),
         .init(id: "tunnel-diagnostics", name: L("Диагностика туннелей","Tunnel diagnostics"),
-              subtitle: L("Туннели, Chrome CDP и AutoSend","Tunnels, Chrome CDP and AutoSend"), symbol: "network", tool: L("Оба туннеля","Both tunnels"))
+              subtitle: L("Туннели, Chrome и AutoSend","Tunnels, Chrome and AutoSend"), symbol: "network", tool: L("Оба туннеля","Both tunnels"))
     ] }
 
-    private var path: String { "\(McpGoPaths.root)/skills/\(id)/SKILL.md" }
+    private var path: String { "\(CLVNPaths.root)/skills/\(id)/SKILL.md" }
     var fileURL: URL { URL(fileURLWithPath: path) }
 
     func read() throws -> String {

@@ -1,4 +1,4 @@
-# McpGo — ChatTerminalHub: stateful PTY, OneShot и tracked jobs
+# MCP CLVN — ChatTerminalHub: stateful PTY, OneShot и tracked jobs
 
 ## 1. Два HTTP runtime и один туннель
 

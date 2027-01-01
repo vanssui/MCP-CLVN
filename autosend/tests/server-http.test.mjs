@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp,rm,writeFile,readFile} from 'node:fs/promises';
@@ -29,7 +30,7 @@ async function startIsolated(state){
   MCPHUB_AUTOSEND_CHECK_MS:'50',
   NODE_ENV:'test'
  };
- const child=spawn(process.execPath,[new URL('../server.mjs',import.meta.url).pathname],
+ const child=spawn(process.execPath,[fileURLToPath(new URL('../server.mjs',import.meta.url))],
   {env,stdio:['ignore','pipe','pipe']});
  let stdout='',stderr='';
  child.stdout.on('data',v=>stdout+=v.toString().slice(0,1000));

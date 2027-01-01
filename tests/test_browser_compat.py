@@ -1,4 +1,4 @@
-"""Installer browser check is read-only, precise, and never blocks McpGo."""
+"""Installer browser check is read-only, precise, and never blocks MCP CLVN."""
 import pathlib
 import plistlib
 import subprocess

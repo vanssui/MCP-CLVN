@@ -6,7 +6,7 @@
 import {createHash} from 'node:crypto';
 
 export const MODERN_PROTOCOL='2026-07-28';
-export const SERVER_INFO={name:'McpGo-Browser',version:'1.0.0'};
+export const SERVER_INFO={name:'MCP CLVN-Browser',version:'1.0.0'};
 export const SERVER_META_KEY='io.modelcontextprotocol/serverInfo';
 export const VERSION_META_KEY='io.modelcontextprotocol/protocolVersion';
 export const CAPABILITIES_META_KEY='io.modelcontextprotocol/clientCapabilities';
@@ -14,7 +14,7 @@ export const CLIENT_INFO_META_KEY='io.modelcontextprotocol/clientInfo';
 export const ERROR_HEADER_MISMATCH=-32020;
 export const ERROR_MISSING_CAPABILITIES=-32021;
 export const ERROR_UNSUPPORTED_VERSION=-32022;
-export const modernMeta=(name='McpGo-Client')=>({
+export const modernMeta=(name='MCP CLVN-Client')=>({
  [VERSION_META_KEY]:MODERN_PROTOCOL,
  [CAPABILITIES_META_KEY]:{},
  [CLIENT_INFO_META_KEY]:{name,version:'1.0.0'},
@@ -25,7 +25,7 @@ export const modernHeaders=(method,params={})=>({
  'mcp-method':method,
  ...(method==='tools/call'?{'mcp-name':params.name}:{})
 });
-export const modernParams=(params={},client='McpGo-Client')=>({
+export const modernParams=(params={},client='MCP CLVN-Client')=>({
  ...params,_meta:{...modernMeta(client),...(params._meta||{})}
 });
 
@@ -54,7 +54,7 @@ export function validateModernRequest(headers,data){
  if(client!==undefined && (!client||typeof client.name!=='string'||typeof client.version!=='string'))
    return bad(-32602,'Invalid clientInfo');
  if(!['server/discover','tools/list','tools/call'].includes(data.method))
-   return bad(-32601,'Method not supported by McpGo browser proxy');
+   return bad(-32601,'Method not supported by MCP CLVN browser proxy');
  if(data.method==='tools/call'&&(!data.params||typeof data.params.arguments!=='object'||
     Array.isArray(data.params.arguments)||data.params.arguments===null))
    return bad(-32602,'Invalid tool arguments');
@@ -88,7 +88,7 @@ export function modernizeResponse(raw,contentType,{cache=false}={}){
 }
 export function discoverResult({serverInfo=SERVER_INFO,instructions}={}){
  return {resultType:'complete',supportedVersions:[MODERN_PROTOCOL],capabilities:{tools:{}},
-   instructions:instructions||'McpGo tab isolation: first call mcpgo_workspace to obtain workspace_id; always include that SAME workspace_id in every browser tool call (tabs/new, snapshot, navigate, click, evaluate), even in the same chat. openai/session may rotate between calls. Never use a workspace_id from another agent.',
+   instructions:instructions||'MCP CLVN tab isolation: first call mcpgo_workspace to obtain workspace_id; always include that SAME workspace_id in every browser tool call (tabs/new, snapshot, navigate, click, evaluate), even in the same chat. openai/session may rotate between calls. Never use a workspace_id from another agent.',
    ttlMs:0,cacheScope:'private',_meta:{[SERVER_META_KEY]:serverInfo}};
 }
 export function stripModernParams(data){

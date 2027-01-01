@@ -1,6 +1,6 @@
 # MCP CLVN
 
-**[Download for Mac · Apple Silicon · DMG](https://github.com/vanssui/MCP-CLVN/releases/download/v1.2.2/MCP-CLVN-1.2.2-macos-arm64.dmg)** · [SHA-256](https://github.com/vanssui/MCP-CLVN/releases/download/v1.2.2/SHA256SUMS.txt)
+**[Download for Mac · Apple Silicon · DMG](https://github.com/vanssui/MCP-CLVN/releases/download/v1.2.3/MCP-CLVN-1.2.3-macos-arm64.dmg)** · [SHA-256](https://github.com/vanssui/MCP-CLVN/releases/download/v1.2.3/SHA256SUMS.txt)
 
 Free · No compilation required · [First connection](#first-connection)
 
@@ -10,14 +10,14 @@ Free · No compilation required · [First connection](#first-connection)
 
 Connect Terminal and Chrome on your Mac to a chat. The network map shows each local service, proxy and tunnel. You can control each channel separately.
 
-**Apple silicon · macOS 14+ · 1.2.2 preview**
+**Apple silicon · macOS 14+ · 1.2.3 preview**
 Tested on a MacBook Air M2. Requires internet access, a chat workspace with custom MCP connections and permission to use OpenAI Secure MCP Tunnels. Browser control requires Google Chrome. No accounts or credentials are included.
 
 ![MCP CLVN · Network](assets/network.png)
 
 ## Download and install
 
-1. Open **Releases → 1.2.2 → Assets** on this project's GitHub page. Download **MCP-CLVN-1.2.2-macos-arm64.dmg**. Source code archives are for developers. If no DMG is listed yet, this build is not published.
+1. Open **Releases → 1.2.3 → Assets** on this project's GitHub page. Download **MCP-CLVN-1.2.3-macos-arm64.dmg**. Source code archives are for developers. If no DMG is listed yet, this build is not published.
 2. Open the disk image, drag **MCP CLVN** to **Applications**, wait for the copy to finish and eject the image. No Xcode, Homebrew or command-line installation is required.
 3. Launch from Applications. **This preview is locally signed, not notarized by Apple.** macOS may block it. Only if you trust the source and have verified the download, check System Settings → Privacy & Security after attempting to open it. If offered, use Open Anyway for MCP CLVN only. See [Apple's instructions](https://support.apple.com/en-us/102445).
 4. Stop if macOS reports malware or damage, the checksum does not match, or your Mac does not allow launch. Do not disable system security. On managed devices, contact your administrator.
@@ -30,8 +30,8 @@ This downloads the app image, checks SHA-256 and opens it. It does not execute r
 (
   set -eu
   cd "$(mktemp -d "$HOME/Downloads/CLVN.XXXXXX")"
-  base='https://github.com/vanssui/MCP-CLVN/releases/download/v1.2.2/'
-  dmg='MCP-CLVN-1.2.2-macos-arm64.dmg'
+  base='https://github.com/vanssui/MCP-CLVN/releases/download/v1.2.3/'
+  dmg='MCP-CLVN-1.2.3-macos-arm64.dmg'
   curl --proto '=https' --proto-redir '=https' -fsSL "$base$dmg" -o "$dmg"
   curl --proto '=https' --proto-redir '=https' -fsSL "${base}SHA256SUMS.txt" -o SHA256SUMS.txt
   expected=$(awk -v file="$dmg" 'NF==2 && $2==file {print $1}' SHA256SUMS.txt)
@@ -62,8 +62,8 @@ Expect **CLVN OK** and **Example Domain**. Green nodes indicate local readiness,
 
 Select Network → Check, then select an affected node. If stopped, choose Manage → Start. Restart interrupts active tasks on that channel. If green, check the selected chat tools and workspace first. Do not recreate tunnels after a single timeout.
 
-Commands run with your macOS user permissions. Browser tools can access signed-in sessions. Connect only trusted chats. This fork shares local service storage with McpGo. Do not run both setup assistants at once or remove shared data during upgrades.
+Commands run with your macOS user permissions. Browser tools can access signed-in sessions. Connect only trusted chats. Existing local service storage is reused. Do not run both setup assistants at once or remove shared data during upgrades.
 
-Based on [McpGo 2.1.3](https://github.com/mcpgo1/McpGo/tree/v2.1.3). Independent fork. [License: MIT](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md).
+Independent fork. [License: MIT](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md).
 
 [Architecture · Архитектура](ARCHITECTURE.md) · [Support](SUPPORT.md)

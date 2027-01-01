@@ -19,7 +19,7 @@ test('modern response preserves SSE/JSON-RPC payload and stamps complete, privat
  const after=modernizeMessage(before,{cache:true});
  assert.equal(after.result.resultType,'complete');
  assert.equal(after.result.ttlMs,0);assert.equal(after.result.cacheScope,'private');
- assert.equal(after.result._meta[SERVER_META_KEY].name,'McpGo-Browser');
+ assert.equal(after.result._meta[SERVER_META_KEY].name,'MCP CLVN-Browser');
  assert.equal(after.result._meta.other,5);
  assert.equal(before.result.resultType,undefined);
  const sse='event: message\ndata: '+JSON.stringify(before)+'\n\n';

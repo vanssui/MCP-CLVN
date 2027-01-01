@@ -1,6 +1,6 @@
 'use strict';
 // Cross-process, on-disk exclusive resource leases. This is cooperation
-// between McpGo-managed jobs, not OS sandboxing of arbitrary shell commands.
+// between MCP CLVN-managed jobs, not OS sandboxing of arbitrary shell commands.
 const fs=require('node:fs');
 const path=require('node:path');
 const crypto=require('node:crypto');
@@ -110,6 +110,6 @@ function list({limit=30}={}) {
   if(locks.length>=limit)break;
  }
  return {locks,count:locks.length,
-   note:'Locks affect only explicitly labeled McpGo jobs; arbitrary shell changes are not automatically sandboxed.'};
+   note:'Locks affect only explicitly labeled MCP CLVN jobs; arbitrary shell changes are not automatically sandboxed.'};
 }
 module.exports={acquire,abandon,release,inspect,list,validateKey};

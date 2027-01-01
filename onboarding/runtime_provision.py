@@ -202,6 +202,11 @@ class RuntimeAdminAPI:
         return result
 
 
+def resource_brand(journal):
+    # Existing setup journals must resolve previously created cloud resources.
+    return "MCP CLVN" if journal.get("clvnNames") is True else "McpGo"
+
+
 class RuntimeAutoProvisioner:
     def __init__(self, engine: Any, transport: RuntimeAdminAPI | None = None):
         self.engine = engine
@@ -239,9 +244,9 @@ class RuntimeAutoProvisioner:
         projects = self.transport.list_rows(admin, "/organization/projects")
         selected = next((x for x in projects if x.get("id") == prior_project), None)
         roles = self.transport.list_rows(admin, "/organization/roles")
-        matches = [r for r in roles if r.get("name") == "McpGo Runtime " + suffix]
+        matches = [r for r in roles if r.get("name") == resource_brand(journal) + " Runtime " + suffix]
         if len(matches) > 1:
-            raise RuntimeAdminError("Найдено несколько ролей McpGo с одинаковым именем. Нужна ручная проверка.")
+            raise RuntimeAdminError("Найдено несколько ролей MCP CLVN с одинаковым именем. Нужна ручная проверка.")
         role = matches[0] if matches else None
         role_permissions_valid = (role is not None and
             isinstance(role.get("permissions"),list) and
@@ -255,7 +260,7 @@ class RuntimeAutoProvisioner:
         # Expose safe read-only progress; do not return user names, keys,
         # project IDs, role IDs or entire provider responses.
         replacement = [r for r in roles if
-                       r.get("name") == "McpGo Runtime " + suffix + " Restricted"]
+                       r.get("name") == resource_brand(journal) + " Runtime " + suffix + " Restricted"]
         safe_failure = journal.get("lastFailure")
         if not isinstance(safe_failure, dict):
             safe_failure = {}
@@ -322,7 +327,7 @@ class RuntimeAutoProvisioner:
         created_now = False
         creation_status = None
         if len(matches) > 1:
-            raise RuntimeAdminError("Несколько ресурсов с именем McpGo. Автоматическая настройка остановлена.")
+            raise RuntimeAdminError("Несколько ресурсов с именем MCP CLVN. Автоматическая настройка остановлена.")
         if matches:
             resource = matches[0]
         else:
@@ -331,7 +336,7 @@ class RuntimeAutoProvisioner:
                     journal.get("roleRetryUsed")):
                     raise RuntimeAdminError(
                         "Предыдущий запрос создания " + kind +
-                        " не подтверждён. McpGo не повторяет его без отдельного согласия. " +
+                        " не подтверждён. MCP CLVN не повторяет его без отдельного согласия. " +
                         "Нажми «Проверить ресурсы OpenAI» и следуй подсказке.")
                 # Explicit second confirmation, after a fresh exact-name GET
                 # above found no role. Allow at most one attempted retry.
@@ -485,7 +490,7 @@ class RuntimeAutoProvisioner:
         if not (isinstance(project,str) and PROJECT_ID.fullmatch(project) and
                 isinstance(account,str) and RESOURCE_ID.fullmatch(account)):
             raise RuntimeAdminError("Не найдена подтверждённая связка проекта и Service Account.")
-        expected_name = "McpGo Runtime " + str(journal.get("suffix") or "")
+        expected_name = resource_brand(journal) + " Runtime " + str(journal.get("suffix") or "")
         accounts = self.transport.list_rows(
             admin, "/organization/projects/"+project+"/service_accounts")
         matches = [row for row in accounts if row.get("id") == account and
@@ -535,7 +540,7 @@ class RuntimeAutoProvisioner:
         create_project = data.get("createProject") is True
         project = str(data.get("projectId") or "").strip()
         if not create_project and not PROJECT_ID.fullmatch(project):
-            raise RuntimeAdminError("Выбери существующий проект или разреши создать проект McpGo.")
+            raise RuntimeAdminError("Выбери существующий проект или разреши создать проект MCP CLVN.")
         if create_project and project:
             raise RuntimeAdminError("Не указывай Project ID при создании нового проекта.")
         state = self.engine.read_state()
@@ -557,8 +562,10 @@ class RuntimeAutoProvisioner:
         if retry_role and (journal.get("pending") != "role" or journal.get("roleRetryUsed")):
             raise RuntimeAdminError("Повторное создание роли недоступно: состояние изменилось.")
         if data.get("replaceDefaultProject") is True and not create_project:
-            raise RuntimeAdminError("Для смены Default project выбери «Создать проект McpGo».")
+            raise RuntimeAdminError("Для смены Default project выбери «Создать проект MCP CLVN».")
 
+        if not journal.get("suffix"):
+            journal["clvnNames"] = True
         suffix = journal.get("suffix") or secrets.token_hex(7)
         prior_project = journal.get("projectId")
         requested_mode = "create" if create_project else "existing"
@@ -576,7 +583,7 @@ class RuntimeAutoProvisioner:
                     raise RuntimeAdminError("Ранее был выбран Default project. " +
                                             "Он не поддерживает Service Account. " +
                                             "Нажми «Проверить ресурсы OpenAI», " +
-                                            "затем подтверди создание отдельного проекта McpGo.")
+                                            "затем подтверди создание отдельного проекта MCP CLVN.")
                 if journal.get("resources",{}).get("service-account"):
                     raise RuntimeAdminError("У прежнего проекта уже есть Service Account. " +
                                             "Необходима ручная сверка.")
@@ -607,7 +614,7 @@ class RuntimeAutoProvisioner:
         if create_project and not prior_project:
             # Deterministic per-installation project name for safe list-before-create
             # reconciliation. A network timeout must never create a second project.
-            project_name = "McpGo " + suffix
+            project_name = resource_brand(journal) + " " + suffix
             project = self.resource(
                 state, journal, admin, "project",
                 "/organization/projects", "/organization/projects",
@@ -618,7 +625,7 @@ class RuntimeAutoProvisioner:
             if project not in usable:
                 raise RuntimeAdminError("Проект недоступен или это Default project. " +
                                         "Default не подходит для Service Accounts. " +
-                                        "Выбери другой проект или разреши создать McpGo.")
+                                        "Выбери другой проект или разреши создать MCP CLVN.")
         if journal.get("projectId") and journal["projectId"] != project:
             raise RuntimeAdminError("Настройка уже привязана к другому проекту. " +
                                     "Повторное создание остановлено.")
@@ -626,7 +633,7 @@ class RuntimeAutoProvisioner:
         if journal.pop("deferredPendingRole",False):
             journal["pending"] = "role"
         self.saved(state,journal)
-        name = "McpGo Runtime " + suffix
+        name = resource_brand(journal) + " Runtime " + suffix
         role_name = name
         role_kind = "role"
         if replace_invalid_role or journal.get("roleReplacementAuthorized"):
@@ -665,7 +672,7 @@ class RuntimeAutoProvisioner:
                 role_kind = "replacement-role"
         role = self.resource(state, journal, admin, role_kind,
                              "/organization/roles", "/organization/roles",
-                             role_name, {"role_name":role_name, "description":"McpGo tunnel runtime only",
+                             role_name, {"role_name":role_name, "description":"MCP CLVN tunnel runtime only",
                                     "permissions":list(RUNTIME_PERMISSIONS)},
                              permissions=RUNTIME_PERMISSIONS,
                              retry_missing_role=retry_role)

@@ -1,13 +1,13 @@
-# McpGo — ребрендинг, технические идентификаторы и миграция
+# MCP CLVN — ребрендинг, технические идентификаторы и миграция
 
-Дата: 06.11.2026. Название продукта: **McpGo** (точный регистр). Историческое пользовательское название: «MCP Hub». Цель: изменить видимый бренд без потери работающих MCP-туннелей, разрешений macOS, данных AutoSend, переписки агентов и установленных LaunchAgents.
+Дата: 06.11.2026. Название продукта: **MCP CLVN** (точный регистр). Историческое пользовательское название: «MCP Hub». Цель: изменить видимый бренд без потери работающих MCP-туннелей, разрешений macOS, данных AutoSend, переписки агентов и установленных LaunchAgents.
 
 ## 1. Уже изменённые поверхности
 
-- SwiftUI — заголовок окна и приложения, подписи, пользовательские тексты, главный тип `@main struct McpGo`.
+- SwiftUI — заголовок окна и приложения, подписи, пользовательские тексты, главный тип `@main struct MCP CLVN`.
 - Веб-страница Dashboard — title, заголовок, текст о браузере CDP.
-- App bundle — `McpGo.app`; `CFBundleName` и `CFBundleDisplayName` = `McpGo`.
-- Новая команда открытия — `Открыть McpGo.command`.
+- App bundle — `MCP CLVN.app`; `CFBundleName` и `CFBundleDisplayName` = `MCP CLVN`.
+- Новая команда открытия — `Открыть MCP CLVN.command`.
 - README и актуальная техническая документация; навыки в `skills/` и подписанных ресурсах приложения.
 
 ## 2. Что осталось с историческим названием — намеренно
@@ -29,10 +29,10 @@
 ## 3. Текущая схема путей
 
 ```text
-~/Desktop/McpGo                → symlink на ~/Desktop/mcphub
-~/Desktop/mcphub/McpGo.app     → фактический bundle
-~/Desktop/mcphub/MCP Hub.app   → symlink на McpGo.app
-~/Desktop/mcphub/Открыть McpGo.command → новый пользовательский launcher
+~/Desktop/MCP-CLVN                → symlink на ~/Desktop/mcphub
+~/Desktop/mcphub/MCP CLVN.app     → фактический bundle
+~/Desktop/mcphub/MCP Hub.app   → symlink на MCP CLVN.app
+~/Desktop/mcphub/Открыть MCP CLVN.command → новый пользовательский launcher
 ~/Desktop/mcphub/Открыть MCP Hub.command → прежняя точка входа, сохранена
 ```
 
@@ -50,8 +50,8 @@
 
 ## 5. Критерии приемки бренда
 
-- Все пользовательские заголовки, меню, тексты и новые документы показывают McpGo.
-- Подписанный `McpGo.app` проходит codesign verify и macOS launch.
+- Все пользовательские заголовки, меню, тексты и новые документы показывают MCP CLVN.
+- Подписанный `MCP CLVN.app` проходит codesign verify и macOS launch.
 - Шесть MCP LaunchAgents доступны, два туннеля подключаются, TerminalHub и PlaywrightHub отвечают реальным вызовом.
 - Очередь агентов и AutoSend сохранили расписания, историю и чаты; без тестовой автоматической публикации в рабочие беседы.
 - Ни одно изменение документации не рекомендует использовать старый Chromium или расширение как действующий AutoSend-транспорт.

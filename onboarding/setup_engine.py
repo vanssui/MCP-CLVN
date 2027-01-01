@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""McpGo onboarding engine. Safe by default: read operations never provision resources.
+"""MCP CLVN onboarding engine. Safe by default: read operations never provision resources.
 
 No admin key is persisted. Changes require explicit action + confirmation.
 Local state is source-scoped and owner-only. Remote create is reconciled before retry.
@@ -74,7 +74,7 @@ class SetupEngine:
             raise SetupError("Файл состояния должен быть доступен только владельцу (0600).")
         state = json.loads(self.store.read_text("utf-8"))
         if state.get("installationRoot") != str(self.root):
-            raise SetupError("Состояние относится к другой установке McpGo. Импорт требует подтверждения.")
+            raise SetupError("Состояние относится к другой установке MCP CLVN. Импорт требует подтверждения.")
         if state.get("version") != 1:
             raise SetupError("Неподдерживаемая версия состояния мастера.")
         return state
@@ -98,8 +98,8 @@ class SetupEngine:
             ("python", bool(shutil.which("python3")), "Python 3"),
             ("tunnel-client", Path(self.client).is_file() and os.access(self.client, os.X_OK),
              "OpenAI tunnel-client (используйте официальный дистрибутив)"),
-            ("bundle", (self.root / "McpGo.app/Contents/Info.plist").is_file() or
-             (self.root / "release-manifest.json").is_file(), "McpGo.app"),
+            ("bundle", (self.root / "MCP CLVN.app/Contents/Info.plist").is_file() or
+             (self.root / "release-manifest.json").is_file(), "MCP CLVN.app"),
             ("source", (self.root / "terminal/stateless_server.js").is_file() and
              (self.root / "playwright/restricted-proxy.mjs").is_file(), "MCP исходники"),
             ("browser-deps", (self.root / "playwright/node_modules/@playwright/mcp/cli.js").exists(),
@@ -256,6 +256,7 @@ class SetupEngine:
         state = self.read_state()
         if not state.get("installationId"):
             state["installationId"] = secrets.token_hex(8)
+            state["clvnNames"] = True
             self.write_state(state)
         if state.get("pending") and state["pending"].get("status") == "unknown":
             # A timed-out create may have succeeded. Always reconcile with list.
@@ -266,7 +267,7 @@ class SetupEngine:
             if TUNNEL_ID.fullmatch(record.get("id", "")):
                 created[service] = record["id"]
                 continue
-            name = "McpGo " + service.capitalize() + " " + state["installationId"]
+            name = ("MCP CLVN " if state.get("clvnNames") else "McpGo ") + service.capitalize() + " " + state["installationId"]
             previous = state.get("pending")
             uncertain = bool(previous and previous.get("service") == service
                              and previous.get("status") in ("creating", "unknown"))
@@ -297,7 +298,7 @@ class SetupEngine:
                     result = self.run_cli(
                         ["admin", "tunnels", "create", "--json",
                          "--name", name,
-                         "--description", "Private " + service + " MCP endpoint for McpGo "
+                         "--description", "Private " + service + " MCP endpoint for MCP CLVN "
                                          + state["installationId"], *scope],
                         admin=admin, timeout=35)
                     value = json.loads(result)
@@ -327,10 +328,10 @@ class SetupEngine:
 
     def ensure_installation_ownership(self):
         # Never overwrite Keychain-backed identities or profile files belonging
-        # to another active McpGo installation on the same macOS user account.
+        # to another active MCP CLVN installation on the same macOS user account.
         script = self.root / "scripts/setup_macos.py"
         if not script.is_file():
-            raise SetupError("Не найден установщик служб McpGo.")
+            raise SetupError("Не найден установщик служб MCP CLVN.")
         result = run_logged([sys.executable, str(script), "--check"],
                                 capture_output=True, text=True, timeout=15)
         if result.returncode:
@@ -703,7 +704,7 @@ class SetupEngine:
             with urlopen_logged(base + "/api/status", timeout=4) as res:
                 status = json.loads(res.read(32768))
             if Path(status.get("installationRoot", "")).resolve() != self.root:
-                raise SetupError("Dashboard принадлежит другой установке McpGo.")
+                raise SetupError("Dashboard принадлежит другой установке MCP CLVN.")
             req = urllib.request.Request(
                 base + "/api/action",
                 data=json.dumps({"group": group, "action": "start"}).encode(),
@@ -792,7 +793,7 @@ class SetupEngine:
         status: dict[str, Any] = {"terminal": False, "browser": False,
                                   "browserMcp": False, "chrome": False,
                                   "chatgptVerified": False}
-        # Refuse to attribute another installed McpGo's listener to this copy.
+        # Refuse to attribute another installed MCP CLVN's listener to this copy.
         # Dashboard can briefly block its event loop while querying launchctl
         # and Keychain. A 2-second HTTP timeout produced false negatives even
         # though the actual terminal MCP server was responsive.
@@ -812,7 +813,7 @@ class SetupEngine:
                                  "остановку MCP; повтори проверку.")
             return status
         if Path(hub.get("installationRoot", "")).resolve() != self.root:
-            status["blocker"] = "Службы принадлежат другой установке McpGo."
+            status["blocker"] = "Службы принадлежат другой установке MCP CLVN."
             return status
         config = self.appdata / "terminal/stateless-config.json"
         if config.is_file():
@@ -859,7 +860,7 @@ class SetupEngine:
             packet["params"]["_meta"] = {
                 "io.modelcontextprotocol/protocolVersion": version,
                 "io.modelcontextprotocol/clientCapabilities": {},
-                "io.modelcontextprotocol/clientInfo": {"name": "McpGo-Setup", "version": "1"},
+                "io.modelcontextprotocol/clientInfo": {"name": "MCP CLVN-Setup", "version": "1"},
             }
             headers = {"Content-Type": "application/json",
                        "Accept": "application/json, text/event-stream",

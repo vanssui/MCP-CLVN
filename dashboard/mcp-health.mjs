@@ -5,7 +5,7 @@ import {modernHeaders,modernParams,MODERN_PROTOCOL,SERVER_META_KEY} from '../pla
 export async function probeMcp(url='http://127.0.0.1:8940/mcp',fetchImpl=fetch){
  let id=0;
  async function send(method,params={}){
-  const body={jsonrpc:'2.0',id:++id,method,params:modernParams(params,'McpGo-Dashboard-Health')};
+  const body={jsonrpc:'2.0',id:++id,method,params:modernParams(params,'MCP CLVN-Dashboard-Health')};
   const response=await fetchImpl(url,{method:'POST',headers:modernHeaders(method,body.params),
     body:JSON.stringify(body),signal:AbortSignal.timeout(5000)});
   const text=await response.text();

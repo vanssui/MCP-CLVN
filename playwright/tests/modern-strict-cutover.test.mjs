@@ -14,7 +14,7 @@ const sparePort=async()=>{
  const port=server.address().port;await new Promise(done=>server.close(done));return port;
 };
 async function send(endpoint,method,params={}){
- const p=modernParams(params,'McpGo-Strict-Cutover-Test');
+ const p=modernParams(params,'MCP CLVN-Strict-Cutover-Test');
  const data={jsonrpc:'2.0',id:1,method,params:p};
  const res=await fetch(endpoint,{method:'POST',headers:modernHeaders(method,p),
    body:JSON.stringify(data),signal:AbortSignal.timeout(3000)});

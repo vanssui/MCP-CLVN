@@ -50,7 +50,7 @@ class DmgPackagingTests(unittest.TestCase):
                     self.assertFalse(name.endswith(".sqlite"))
 
     def test_app_stages_from_source_only_without_a_compiled_bundle(self):
-        """A clean Git checkout must not need McpGo.app or old signatures."""
+        """A clean Git checkout must not need MCP CLVN.app or old signatures."""
         builder = load_script("build_release_src_only", ROOT / "scripts/build_release_dmg.py")
         with tempfile.TemporaryDirectory(prefix="mcpgo-source-only-") as tmp:
             temp = Path(tmp)
@@ -59,10 +59,6 @@ class DmgPackagingTests(unittest.TestCase):
                 dest = source / "native" / name
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(ROOT / "native" / name, dest)
-            for original in (ROOT / "assets/onboarding").glob("*.png"):
-                dest = source / "assets/onboarding" / original.name
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(original, dest)
             offline_doc = source / "assets/docs/index.html"
             offline_doc.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / "assets/docs/index.html", offline_doc)
@@ -75,14 +71,14 @@ class DmgPackagingTests(unittest.TestCase):
                 shutil.copy2(original, dest)
             runtime = temp / "RuntimeSeed"
             runtime.mkdir()
-            destination = temp / "McpGo.app"
+            destination = temp / "MCP CLVN.app"
             with patch.object(builder, "PROJECT", source), \
                  patch.object(builder, "command"), \
                  patch.object(builder.subprocess, "check_output", return_value="/fake/sdk"):
                 builder.stage_app(runtime, destination, "2.0.3")
-            self.assertFalse((source / "McpGo.app").exists())
+            self.assertFalse((source / "MCP CLVN.app").exists())
             self.assertTrue((destination / "Contents/Info.plist").is_file())
-            self.assertTrue((destination / "Contents/Resources/HelpImages").is_dir())
+            self.assertFalse((destination / "Contents/Resources/HelpImages").exists())
             self.assertTrue((destination / "Contents/Resources/RuntimeSeed").is_dir())
             self.assertTrue((destination / "Contents/Resources/AppIcon.icns").is_file())
             import plistlib

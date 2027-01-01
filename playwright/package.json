@@ -1,5 +1,5 @@
 {
-  "name": "mcpgo-playwright-mcp",
+  "name": "clvn-playwright-mcp",
   "version": "1.0.0",
   "private": true,
   "description": "Isolated local Playwright MCP, not part of the application workspace",

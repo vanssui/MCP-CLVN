@@ -8,7 +8,7 @@ let sessionId = '';
 // it is not the regular private port 8931.
 const url=new URL(base);
 const isLoopback=['127.0.0.1','localhost','[::1]'].includes(url.hostname);
-// Accept the fixed onboarding trial port for existing McpGo installations
+// Accept the fixed onboarding trial port for existing MCP CLVN installations
 // whose setup_engine.py does not yet set the explicit private-backend flag.
 const privateTrial=process.env.PLAYWRIGHT_MCP_PRIVATE_BACKEND==='1'||
   (isLoopback&&url.port==='8999');
@@ -28,8 +28,8 @@ const parse = text => {
 async function send(id, method, params) {
   const body = { jsonrpc: '2.0', method };
   if (id !== null) body.id = id;
-  if (params !== undefined) body.params = external?modernParams(params,'McpGo-Browser-Probe'):params;
-  else if(external)body.params=modernParams({},'McpGo-Browser-Probe');
+  if (params !== undefined) body.params = external?modernParams(params,'MCP CLVN-Browser-Probe'):params;
+  else if(external)body.params=modernParams({},'MCP CLVN-Browser-Probe');
   const headers=external?modernHeaders(method,body.params):
     { accept, 'content-type': 'application/json', 'mcp-protocol-version': '2025-03-26' };
   if (!external&&sessionId) headers['mcp-session-id'] = sessionId;

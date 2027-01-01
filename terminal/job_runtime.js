@@ -314,7 +314,7 @@ function logs(args){
 }
 const tools=[
  {name:'mcpgo_recover',description:'FIRST read-only tool after MCP reconnect or lost response. Lists recent persistent operations and currently locked resources, without rerunning ANY command. Use job_status or job_logs to inspect an existing operation.',inputSchema:{type:'object',properties:{limit:{type:'integer',minimum:1,maximum:30}},additionalProperties:false}},
- {name:'resource_lock_status',description:'Read-only inspect a known resource_key or list locks. Locks only apply to explicitly labeled McpGo jobs; never releases a running or uncertain operation.',inputSchema:{type:'object',properties:{resource_key:{type:'string'},limit:{type:'integer',minimum:1,maximum:100}},additionalProperties:false}},
+ {name:'resource_lock_status',description:'Read-only inspect a known resource_key or list locks. Locks only apply to explicitly labeled MCP CLVN jobs; never releases a running or uncertain operation.',inputSchema:{type:'object',properties:{resource_key:{type:'string'},limit:{type:'integer',minimum:1,maximum:100}},additionalProperties:false}},
  {name:'job_start',description:'Start a durable detached command (Windows PowerShell or macOS zsh) for long-running tests (up to 4 hours). Each command gets a persistent job_id/operation_id. After disconnection use mcpgo_recover and job_status; NEVER rerun an uncertain operation. Use optional request_id for exact idempotency and resource_key only for known conflicting resources. Four independent tasks can run concurrently.',
  inputSchema:{type:'object',properties:{
  command:{type:'string',description:'Noninteractive command (PowerShell on Windows, zsh on macOS)'},
@@ -369,7 +369,7 @@ function uncertainClaims(limit=30){
 function recover(args={}){
  const operations=recent(args);
  return {operations,uncertain:uncertainClaims(operations.limit||30),resources:locks.list({limit:30}),
- note:'Only registered McpGo operations are recoverable. Never replay an unknown shell command or browser action.'}
+ note:'Only registered MCP CLVN operations are recoverable. Never replay an unknown shell command or browser action.'}
 }
 function lockStatus(args={}){return args.resource_key!==undefined?locks.inspect(args.resource_key):locks.list(args)}
 module.exports={tools,startJob,getStatus,recent,cancel,result,output,watch,logs,recover,lockStatus,atomicWrite,dir,ensureRoot,readMeta};

@@ -34,9 +34,9 @@ class DocumentationTests(unittest.TestCase):
         english=html.with_name('en.html').read_text(encoding="utf-8")
         self.assertIn('<html lang="en">',english)
         for text in [page,english]:
-            for token in ('PLAYWRIGHT_MCP_EXTENSION_TOKEN','CLVN OK','Example Domain','McpGo contributors','Chrome Web Store'):
+            for token in ('PLAYWRIGHT_MCP_EXTENSION_TOKEN','CLVN OK','Example Domain','../LICENSE','Chrome Web Store'):
                 self.assertIn(token,text)
-        self.assertIn('Library/Logs/McpGo', page)
+        self.assertIn('MCP CLVN', page)
         self.assertIn('chromewebstore.google.com/detail/playwright-extension/mmlmfjhmonkocbjadbfplnigmagldckm', page)
         self.assertIn('PLAYWRIGHT_MCP_EXTENSION_TOKEN', page)
         self.assertNotIn('chrome://inspect/#remote-debugging', page)

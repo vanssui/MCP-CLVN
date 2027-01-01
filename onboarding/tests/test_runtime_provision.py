@@ -78,6 +78,15 @@ class RuntimeAutoTests(unittest.TestCase):
         self.request={"confirmed":True,"projectId":"proj_mock12345",
                       "adminKey":"sk-admin-valid-fake"}
 
+    def test_new_clvn_project_has_own_brand_and_stable_name(self):
+        state=self.engine.read_state()
+        state.pop("runtimeProvision",None)
+        self.engine.write_state(state)
+        self.service.provision({"confirmed":True,"createProject":True,"adminKey":"sk-admin-valid-fake"})
+        journal=self.engine.read_state()["runtimeProvision"]
+        self.assertTrue(journal["clvnNames"])
+        self.assertTrue(any(x.get("name")=="MCP CLVN "+journal["suffix"] for x in self.fake.database["/organization/projects"]))
+
     def test_default_project_not_usable_for_service_accounts(self):
         self.fake.database["/organization/projects"] = [
             {"id":"proj_defaultMock1","name":"Default project","status":"active"},

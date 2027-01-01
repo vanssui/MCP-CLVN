@@ -111,7 +111,7 @@ if __name__ == "__main__":
                        help="Existing writable user runtime, no service restart")
     args = parser.parse_args()
     if args.bundle is not None:
-        assert "McpGo Dev.app/Contents/Resources/RuntimeSeed" in str(args.bundle)
+        assert "MCP CLVN Dev.app/Contents/Resources/RuntimeSeed" in str(args.bundle)
         target = args.bundle
         backup = None
     else:

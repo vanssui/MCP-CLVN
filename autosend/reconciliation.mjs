@@ -136,7 +136,7 @@ export function recheckUnknown(t,now=Date.now()){
  old.deadlineAt=new Date(now+MANUAL_VERIFY_WINDOW_MS).toISOString();
  old.nextCheckAt=new Date(now).toISOString();
  old.lastObservation='MANUAL_RECHECK_PENDING';
- t.last_error='Повторно проверяем уже нажатый Send. Новых сообщений McpGo НЕ отправляет.';
+ t.last_error='Повторно проверяем уже нажатый Send. Новых сообщений MCP CLVN НЕ отправляет.';
 }
 export function finishVerified(t,now=Date.now()){
   if(t.active_slot_id)recordSlot(t,t.active_slot_id,t.active_scheduled_at||t.last_attempt_at,'verified',now);

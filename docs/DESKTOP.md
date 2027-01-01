@@ -1,26 +1,26 @@
-# McpGo — нативное приложение SwiftUI (macOS)
+# MCP CLVN — нативное приложение SwiftUI (macOS)
 
 ## 1. Файловая структура
 
 | Файл | Назначение |
 |---|---|
-| `native/main.swift` | Тема, `HubModel`, Dashboard, Sidebar, окно `@main McpGo` |
+| `native/main.swift` | Тема, `HubModel`, Dashboard, Sidebar, окно `@main MCP CLVN` |
 | `native/Messaging.swift` | `MessagingView`, локальный HTTP клиент, роли и сообщения |
 | `native/ScheduledMessages.swift` | `ScheduledMessagesView`, CRUD расписаний, журнал |
 | `native/TunnelSettings.swift` | Параметры двух туннелей и macOS Keychain |
 | `native/TunnelHelp.swift` | Инструкции настройки tunnel/workspace |
 | `native/SkillsView.swift` | Четыре Markdown-навыка |
 | `native/InteractiveButtonStyle.swift` | Единый hover/press feedback |
-| `native/build-icon.py` | Генератор PNG/iconset/icns из программной геометрии |
-| `native/McpGoMark.svg` | Исходный SVG знака infinity + Play |
+| `native/CLVN.png` | Генератор PNG/iconset/icns из программной геометрии |
+| `native/CLVN.png` | Исходный SVG знака CLVN |
 
 ## 2. Жизненный цикл окна
 
-Корневой тип — `@main struct McpGo: App`; отображаемый бренд — `McpGo`. Текущий bundle по-прежнему использует legacy `CFBundleExecutable=MCPHub` и `CFBundleIdentifier=local.mcphub.native`: это внутренние идентификаторы, не старое имя UI.
+Корневой тип — `@main struct MCP CLVN: App`; отображаемый бренд — `MCP CLVN`. Текущий bundle по-прежнему использует legacy `CFBundleExecutable=MCPHub` и `CFBundleIdentifier=local.mcphub.native`: это внутренние идентификаторы, не старое имя UI.
 
 `HubModel` — `@MainActor ObservableObject`: хранит `state`, `busy`, `error`, `notice`, `updated`. В `init` запускает периодическую проверку Dashboard примерно раз в **4 секунды** и вызывает первичный `refresh()`.
 
-`refresh()` обращается к `http://127.0.0.1:8969/api/status`, декодирует `HubState`; при первой неудаче пробует `launchctl bootstrap` службы Dashboard, затем повторяет. Это bootstrap-помощь для существующего installed plist, **не универсальная установка McpGo с нуля**.
+`refresh()` обращается к `http://127.0.0.1:8969/api/status`, декодирует `HubState`; при первой неудаче пробует `launchctl bootstrap` службы Dashboard, затем повторяет. Это bootstrap-помощь для существующего installed plist, **не универсальная установка MCP CLVN с нуля**.
 
 ## 3. Отображение статусов
 
@@ -47,7 +47,7 @@
 
 `Messaging.swift` работает с локальным Messaging API на 8971 и использует старый совместимый заголовок `X-MCPHub-Client: native`. UI умеет назначать роли, регистрировать/архивировать/восстанавливать агента, читать опубликованную историю, подтверждать обработку и заменять исчерпанный разговор.
 
-Модель UI обновляет состояние примерно раз в **5 секунд**. Локальный backend в ответах возвращает только очередь McpGo, не закрытый ChatGPT transcript.
+Модель UI обновляет состояние примерно раз в **5 секунд**. Локальный backend в ответах возвращает только очередь MCP CLVN, не закрытый ChatGPT transcript.
 
 ## 7. Вкладка «Сообщения по таймеру»
 
@@ -69,7 +69,7 @@
 
 ## 10. Branding и assets
 
-Иконка №4 — infinity/play, SVG кривые Безье, генератор `native/build-icon.py` создаёт `AppIcon.iconset` и `AppIcon.icns`; `McpGoMark.png` используется в sidebar, `.icns` — Dock/Finder. Генерированные ресурсы после изменений нужно скопировать в bundle и повторно подписать.
+Знак CLVN: мастер native/CLVN.png, иконка приложения native/AppIcon.icns.
 
 ## 11. Ошибки UI
 

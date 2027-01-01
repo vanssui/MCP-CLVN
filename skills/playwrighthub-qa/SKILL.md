@@ -1,6 +1,6 @@
 ---
 name: playwrighthub-qa
-description: Проводить браузерный QA через PlaywrightHub в уже открытом личном Google Chrome по CDP и проверять результаты.
+description: Проводить браузерный QA через PlaywrightHub в уже открытом личном Google Chrome через Playwright Extension и проверять результаты.
 ---
 # PlaywrightHub — браузерный QA
 
@@ -8,7 +8,7 @@ description: Проводить браузерный QA через PlaywrightHub
 Проверка веб-форм, кнопок, навигации, сетевых ошибок, фото, видео, адаптивности и регрессии.
 
 ## Подготовка
-1. В McpGo → Обзор проверь Chrome CDP MCP `8931`, Safe proxy `8940`, Secure MCP tunnel.
+1. В MCP CLVN → Сеть проверь Chrome MCP `8931`, Safe proxy `8940`, Secure MCP tunnel.
 2. Используй именно плагин **PlaywrightHub** в ChatGPT (название подтверждено владельцем); не подключайся к raw browser MCP напрямую, обходя Safe proxy.
 3. Уточни разрешённый сайт, среду и действия. Не делай prod writes без явного задания.
 
@@ -21,7 +21,7 @@ description: Проводить браузерный QA через PlaywrightHub
 6. После исправления повтори сбойный сценарий. При необходимости проверяй desktop и mobile viewport, фиксируя фактические размеры.
 7. Отчёт: среда, точные шаги, ожидание/факт, PASS/FAIL, ограничения.
 
-Если CDP не подключается, проверь `chrome://inspect/#remote-debugging`, что включено «Allow remote debugging for this browser instance». Запуск/перезапуск управляй кнопками McpGo, при необходимости диагностируй через ChatTerminalHub. Других браузерных режимов в McpGo нет.
+При сбое проверь Playwright Extension, выбранный профиль Chrome и статус прокси на карте. Не включай удалённую отладку и не публикуй токен.
 
 ## AutoSend — новая архитектура
 - AutoSend использует отдельный сеанс Playwright Extension. Статус verified подтверждает новую реплику, а не выполнение задачи. При неопределённом результате не повторяй отправку автоматически.

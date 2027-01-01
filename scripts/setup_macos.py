@@ -86,12 +86,12 @@ def installed_owner(plist: Path) -> str:
 def check() -> tuple[bool, list[str]]:
     problems = []
     if sys.platform != "darwin":
-        problems.append("McpGo desktop is currently available for macOS only.")
+        problems.append("MCP CLVN desktop is currently available for macOS only.")
     if os.geteuid() == 0:
         problems.append("Do not install user LaunchAgents as root.")
-    if not ((ROOT / "McpGo.app/Contents/Info.plist").is_file() or
+    if not ((ROOT / "MCP CLVN.app/Contents/Info.plist").is_file() or (ROOT / "McpGo.app/Contents/Info.plist").is_file() or
             (ROOT / "release-manifest.json").is_file()):
-        problems.append("McpGo.app or release runtime is missing.")
+        problems.append("MCP CLVN.app or release runtime is missing.")
     if not shutil.which("node"):
         problems.append("Node.js not found in PATH.")
     if not shutil.which("python3"):
@@ -180,7 +180,7 @@ def install() -> None:
             raise RuntimeError("Legacy terminal LaunchAgent is still loaded; do not remove its plist")
         old.unlink()
     # Older runtime data (including admin keys/jobs) is never deleted.
-    print("McpGo user services installed. Browser and tunnel permissions require separate configuration.")
+    print("MCP CLVN user services installed. Browser and tunnel permissions require separate configuration.")
 
 
 def main():

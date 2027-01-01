@@ -10,7 +10,7 @@
 
 **Единственный способ взаимодействия с браузером: официальный Playwright MCP + Playwright Chrome/Edge Extension (`--extension`).** CDP endpoint, самописное Chrome Native Messaging расширение и переключение между транспортами не поддерживаются.
 
-**AutoSend имеет отдельный постоянный Playwright MCP backend (127.0.0.1:8932) и отдельную группу вкладок `MCPGO AutoSend`** внутри того же Chrome и профиля, что и обычный MCPGo Browser. Это два клиента официального расширения, но **один браузерный транспорт**. Переключаться между вкладками других агентов AutoSend не должен. Не использовать `--no-tab-group`. Backend/группа живёт независимо от расписаний; API AutoSend на 127.0.0.1:8972 хранит состояние и очередь.
+**AutoSend имеет отдельный постоянный Playwright MCP backend (127.0.0.1:8932) и отдельную группу вкладок `MCP CLVN AutoSend`** внутри того же Chrome и профиля, что и обычный MCPGo Browser. Это два клиента официального расширения, но **один браузерный транспорт**. Переключаться между вкладками других агентов AutoSend не должен. Не использовать `--no-tab-group`. Backend/группа живёт независимо от расписаний; API AutoSend на 127.0.0.1:8972 хранит состояние и очередь.
 
 AutoSend **никогда не вызывает `browser_tabs(new)`, `browser_navigate` или `browser_tabs(close)`**. Пользователь один раз даёт расширению доступ к нужному уже открытому разговору (или переносит его в группу AutoSend). Если в видимой группе 0 совпадений — ждать, если >1 — `AMBIGUOUS_CHAT_TABS`, **не выбирать произвольно и не создавать новых вкладок**.
 
@@ -38,7 +38,7 @@ AutoSend **никогда не вызывает `browser_tabs(new)`, `browser_na
 ## Windows и проверка упаковки
 
 Windows получает Playwright Extension token через отдельное поле настроек
-McpGo: ciphertext хранится в пользовательских настройках `safeStorage`
+MCP CLVN: ciphertext хранится в пользовательских настройках `safeStorage`
 (Windows DPAPI), отсутствующий токен переводит browser/autoSendBrowser
 в `unconfigured`. Служба `autosendBrowser` явно включена в стартовые
 сервисы. В Mac Dev bundle переносится новый LaunchAgent

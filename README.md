@@ -1,6 +1,6 @@
 # MCP CLVN
 
-**[Скачать для Mac · Apple Silicon · DMG](https://github.com/vanssui/MCP-CLVN/releases/download/v1.2.2/MCP-CLVN-1.2.2-macos-arm64.dmg)** · [SHA-256](https://github.com/vanssui/MCP-CLVN/releases/download/v1.2.2/SHA256SUMS.txt)
+**[Скачать для Mac · Apple Silicon · DMG](https://github.com/vanssui/MCP-CLVN/releases/download/v1.2.3/MCP-CLVN-1.2.3-macos-arm64.dmg)** · [SHA-256](https://github.com/vanssui/MCP-CLVN/releases/download/v1.2.3/SHA256SUMS.txt)
 
 Бесплатно · Без сборки из исходников · [Первый запуск](#первый-запуск)
 
@@ -10,14 +10,14 @@
 
 MCP CLVN подключает терминал и Chrome на твоём Mac к чату. На карте видно, где остановилась связь: локальная служба, браузер, прокси или туннель. Для каждого канала есть отдельное управление.
 
-**Apple Silicon · macOS 14+ · тестовая версия 1.2.2**
+**Apple Silicon · macOS 14+ · тестовая версия 1.2.3**
 Проверено на MacBook Air M2. Для работы нужны интернет, доступ к пользовательским MCP-подключениям в чате и права на Secure MCP Tunnels в OpenAI Platform. Для браузера нужен Google Chrome. Приложение не предоставляет учётную запись или ключи.
 
 ![MCP CLVN · Network](assets/network.png)
 
 ## Где скачать MCP CLVN
 
-На странице проекта открой **Releases → 1.2.2 → Assets** и выбери **MCP-CLVN-1.2.2-macos-arm64.dmg**. Архивы Source code предназначены для разработки. Если DMG ещё нет в Releases, сборка не опубликована.
+На странице проекта открой **Releases → 1.2.3 → Assets** и выбери **MCP-CLVN-1.2.3-macos-arm64.dmg**. Архивы Source code предназначены для разработки. Если DMG ещё нет в Releases, сборка не опубликована.
 
 ## Установка для обычного пользователя
 
@@ -34,8 +34,8 @@ MCP CLVN подключает терминал и Chrome на твоём Mac к 
 (
   set -eu
   cd "$(mktemp -d "$HOME/Downloads/CLVN.XXXXXX")"
-  base='https://github.com/vanssui/MCP-CLVN/releases/download/v1.2.2/'
-  dmg='MCP-CLVN-1.2.2-macos-arm64.dmg'
+  base='https://github.com/vanssui/MCP-CLVN/releases/download/v1.2.3/'
+  dmg='MCP-CLVN-1.2.3-macos-arm64.dmg'
   curl --proto '=https' --proto-redir '=https' -fsSL "$base$dmg" -o "$dmg"
   curl --proto '=https' --proto-redir '=https' -fsSL "${base}SHA256SUMS.txt" -o SHA256SUMS.txt
   expected=$(awk -v file="$dmg" 'NF==2 && $2==file {print $1}' SHA256SUMS.txt)
@@ -75,8 +75,8 @@ MCP CLVN подключает терминал и Chrome на твоём Mac к 
 На вкладке «Сеть» нажми «Проверить», выбери проблемный узел. Если остановлена служба, нажми «Управление → Запустить». Перезапуск прерывает активные задачи этого канала. Если карта зелёная, проверь выбор инструмента и рабочего пространства в чате. Новые туннели при разовом сбое не нужны.
 
 ### Доступ и совместимость
-Команды выполняются с правами пользователя Mac. Браузер может работать с активными сессиями. Не предоставляй доступ незнакомым чатам. Приложение использует фоновые службы и совместимое с McpGo хранилище. Не запускай два мастера параллельно и не удаляй общие данные при обновлении.
+Команды выполняются с правами пользователя Mac. Браузер может работать с активными сессиями. Не предоставляй доступ незнакомым чатам. Приложение использует фоновые службы и общее с предыдущими версиями хранилище. Не запускай два мастера параллельно и не удаляй общие данные при обновлении.
 
-Основано на [McpGo 2.1.3](https://github.com/mcpgo1/McpGo/tree/v2.1.3). Неофициальный форк. [License: MIT](LICENSE) · [Сторонние компоненты](THIRD_PARTY_NOTICES.md) · [Технический справочник базового проекта](docs/README.md) · [Заметки для разработчиков](docs/PUBLIC_RELEASE.md).
+Независимый форк. [License: MIT](LICENSE) · [Сторонние компоненты](THIRD_PARTY_NOTICES.md) · [Технический справочник](docs/README.md) · [Заметки для разработчиков](docs/PUBLIC_RELEASE.md).
 
 [Architecture · Архитектура](ARCHITECTURE.md) · [Support](SUPPORT.md)

@@ -292,7 +292,7 @@ const server = http.createServer(async (req,res)=>{
   fs.createReadStream(path.join(DIR,name)).pipe(res);
 });
 try { ensureTerminalTunnel(); } catch(e) { console.error('Tunnel agent setup:', e.message); }
-server.listen(PORT,'127.0.0.1',()=>console.log(`McpGo ready: http://127.0.0.1:${PORT}`));
+server.listen(PORT,'127.0.0.1',()=>console.log(`MCP CLVN ready: http://127.0.0.1:${PORT}`));
 // Recovery is opt-in through the explicit Dashboard Start action. No legacy
 // tunnel, browser or terminal job is restarted when this code is installed.
 setInterval(()=>{if(!busy)void recovery.tick().catch(e=>

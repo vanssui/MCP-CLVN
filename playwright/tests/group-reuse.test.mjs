@@ -15,7 +15,7 @@ test('upstream group lifecycle unmodified, shared proxy is connection owner',()=
  assert.ok(core.includes('profileDirName, clientInfo.clientName, config.tabGroup, config.background'));
  assert.doesNotMatch(core,/PLAYWRIGHT_MCP_SESSION_NAME \|\| clientInfo\.clientName/);
  assert.ok(proxy.includes('clientInfo:{name:SHARED_CLIENT'));
- assert.equal(SHARED_CLIENT,'MCPGO');
+ assert.equal(SHARED_CLIENT,'MCP CLVN');
  assert.ok(proxy.includes("req.method!=='POST' && !LEGACY_COMPAT"));
  assert.ok(proxy.includes('MCPGO_DISABLE_LEGACY'));
  assert.ok(proxy.includes('Do not tear down the shared browser session on client disconnect'));

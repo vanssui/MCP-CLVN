@@ -1,6 +1,6 @@
-# McpGo — macOS SwiftUI build
+# MCP CLVN — macOS SwiftUI build
 
-The checked-in **McpGo.app** is a local ad-hoc-signed arm64 build, not an
+The checked-in **MCP CLVN.app** is a local ad-hoc-signed arm64 build, not an
 Apple Developer ID notarized release. Source is in `native/*.swift`.
 
 ```bash
@@ -10,12 +10,12 @@ xcrun swiftc -parse-as-library -sdk "$(xcrun --show-sdk-path)" \
   main.swift Messaging.swift TunnelSettings.swift TunnelHelp.swift \
   InteractiveButtonStyle.swift SkillsView.swift ScheduledMessages.swift OnboardingView.swift
 cd ..
-cp native/MCPHub McpGo.app/Contents/MacOS/MCPHub  # only for a local, explicitly staged bundle
-codesign --force --deep --sign - McpGo.app
-codesign --verify --strict McpGo.app
+cp native/MCPHub MCP CLVN.app/Contents/MacOS/MCPHub  # only for a local, explicitly staged bundle
+codesign --force --deep --sign - MCP CLVN.app
+codesign --verify --strict MCP CLVN.app
 ```
 
-First-run launcher: `Запустить McpGo.command`. It checks prerequisites,
+First-run launcher: `Запустить MCP CLVN.command`. It checks prerequisites,
 prevents conflicts with another installed instance and installs user LaunchAgents
 only after confirmation.
 

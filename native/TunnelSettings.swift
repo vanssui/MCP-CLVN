@@ -5,9 +5,9 @@ import Foundation
 import Darwin
 
 enum TunnelPaths {
-    static let terminalProfile = McpGoPaths.userHome.appendingPathComponent(".config/tunnel-client/chat-terminal-hub.yaml").path
-    static let browserID = McpGoPaths.userHome.appendingPathComponent("Library/Application Support/McpGo/playwright/tunnel.id").path
-    static let browserOldKey = McpGoPaths.userHome.appendingPathComponent("Library/Application Support/McpGo/playwright/tunnel.key").path
+    static let terminalProfile = CLVNPaths.userHome.appendingPathComponent(".config/tunnel-client/chat-terminal-hub.yaml").path
+    static let browserID = CLVNPaths.userHome.appendingPathComponent("Library/Application Support/McpGo/playwright/tunnel.id").path
+    static let browserOldKey = CLVNPaths.userHome.appendingPathComponent("Library/Application Support/McpGo/playwright/tunnel.key").path
     static let terminalService = "com.chat-terminal-hub.openai.tunnel"
     static let browserService = "com.mcphub.playwright.openai.tunnel"
 }
@@ -409,7 +409,7 @@ struct TunnelSettingsView: View {
                                 isBusy:config.busy,needsRestart:config.terminalNeedsRestart,
                                 save:{config.save("terminal")},apply:{restartTarget="terminal"})
 
-                CredentialPanel(title:"Playwright",subtitle:L("Личный Chrome · CDP · Secure MCP Tunnel","Personal Chrome · CDP · Secure MCP Tunnel"),symbol:"globe",guideKind:.playwright,
+                CredentialPanel(title:"Playwright",subtitle:L("Личный Chrome · Extension · Secure MCP Tunnel","Personal Chrome · Extension · Secure MCP Tunnel"),symbol:"globe",guideKind:.playwright,
                                 tunnelID:$config.browserID,newKey:$config.browserNewKey,
                                 hasKey:config.browserHasKey,
                                 keyDetail:config.browserUsesLegacyKey ? L("Защищённый файл · будет перенесён в Keychain при сохранении","Protected file · moved to Keychain on save") : "Keychain · com.mcphub.playwright.openai.tunnel",

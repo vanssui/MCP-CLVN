@@ -1,8 +1,8 @@
-# McpGo — сборка, пакетирование, подпись и установка
+# MCP CLVN — сборка, пакетирование, подпись и установка
 
 ## 1. Что сегодня считается рабочей сборкой
 
-В текущем локальном каталоге присутствует `McpGo.app` — приложение macOS для **arm64**, созданное из SwiftUI исходников. Это **не** подписанный Developer ID дистрибутив, не notarized DMG/PKG и не проверенный универсальный установщик для чужого Mac.
+В текущем локальном каталоге присутствует `MCP CLVN.app` — приложение macOS для **arm64**, созданное из SwiftUI исходников. Это **не** подписанный Developer ID дистрибутив, не notarized DMG/PKG и не проверенный универсальный установщик для чужого Mac.
 
 Система использует три технологии: SwiftUI/AppKit для GUI, Node.js для dashboard/TerminalHub/Playwright/AutoSend, Python 3 для Messaging/PTY. Для запуска всей платформы одного bundle без внешних runtime/dependencies недостаточно.
 
@@ -18,26 +18,26 @@ xcrun swiftc -parse-as-library \
   InteractiveButtonStyle.swift SkillsView.swift ScheduledMessages.swift
 ```
 
-- `CFBundleName`: McpGo.
-- `CFBundleDisplayName`: McpGo.
+- `CFBundleName`: MCP CLVN.
+- `CFBundleDisplayName`: MCP CLVN.
 - `CFBundleExecutable`: **MCPHub**, legacy внутреннее имя Mach-O.
 - `CFBundleIdentifier`: **local.mcphub.native**, legacy OS identity.
 - `LSMinimumSystemVersion`: macOS 14.0.
-- Иконка: `native/build-icon.py`, `McpGoMark.svg`, `AppIcon.iconset`, `AppIcon.icns`.
+- Иконка: `native/CLVN.png`, `CLVN.png`, `AppIcon.iconset`, `AppIcon.icns`.
 
 Не переименовывать legacy поля без миграции и проверки системных разрешений — это данные идентичности приложения, а не просто строка UI.
 
 ## 3. Структура bundle
 
 ```text
-McpGo.app/
+MCP CLVN.app/
 └── Contents/
     ├── Info.plist
     ├── MacOS/MCPHub
     └── Resources/
         ├── AppIcon.icns
-        ├── McpGoMark.png
-        ├── McpGoMark.svg
+        ├── AppIcon.icns
+        ├── CLVN.png
         ├── skills/
         │   ├── terminalhub-operations/SKILL.md
         │   ├── playwrighthub-qa/SKILL.md
@@ -64,9 +64,9 @@ McpGo.app/
 Проверка локальной ad hoc подписи:
 
 ```bash
-codesign --force --deep --sign - McpGo.app
-codesign --verify --strict McpGo.app
-plutil -lint McpGo.app/Contents/Info.plist
+codesign --force --deep --sign - MCP CLVN.app
+codesign --verify --strict MCP CLVN.app
+plutil -lint MCP CLVN.app/Contents/Info.plist
 ```
 
 `--sign -` — ad hoc; **не** доказательство идентичности издателя и не полноценная нотарификация Apple. Для распространения вне локального Mac потребуются отдельные release signing/notarization процессы с доказуемой цепочкой поставки.
@@ -79,7 +79,7 @@ plutil -lint McpGo.app/Contents/Info.plist
 
 ## 6. LaunchAgents
 
-Работающий McpGo использует пользовательские `~/Library/LaunchAgents`, а исходные шаблоны — `launchagents/*.plist`. Часть шаблонов содержит **абсолютный путь референс-установки**. На другом Mac это приведёт к ошибке даже при правильно собранном bundle.
+Работающий MCP CLVN использует пользовательские `~/Library/LaunchAgents`, а исходные шаблоны — `launchagents/*.plist`. Часть шаблонов содержит **абсолютный путь референс-установки**. На другом Mac это приведёт к ошибке даже при правильно собранном bundle.
 
 В будущем installer должен:
 - узнать текущий `HOME`, путь установленного приложения и runtime;
@@ -112,7 +112,7 @@ plutil -lint McpGo.app/Contents/Info.plist
 ## 9. Release artifacts будущего проекта
 
 Рекомендуемая структура:
-- `McpGo-x.y.z-macos-arm64.dmg` или `.pkg` — после signing/notarization;
+- `MCP CLVN-x.y.z-macos-arm64.dmg` или `.pkg` — после signing/notarization;
 - исходный архив с лицензией, checksum и SBOM;
 - `CHANGELOG.md` и migration notes;
 - конкретный список supported macOS/Chrome/Node combinations;

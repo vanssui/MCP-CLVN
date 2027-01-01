@@ -298,7 +298,7 @@ export function locateChatTab(output,target){
 }
 function tabDeferred(result,clickCommitted=false){
  const details={
-  CHAT_TAB_MISSING:'Чат отсутствует в группе MCPGO AutoSend. Откройте его и выберите через Playwright Extension; новая вкладка не создавалась.',
+  CHAT_TAB_MISSING:'Чат отсутствует в группе MCP CLVN AutoSend. Откройте его и выберите через Playwright Extension; новая вкладка не создавалась.',
   AMBIGUOUS_CHAT_TABS:'В группе AutoSend несколько вкладок этого разговора. Оставьте одну; Send не нажимался.'
  };
  return {status:'deferred',reason:'tab-scope',error:details[result.code]||'Вкладка недоступна',

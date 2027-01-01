@@ -67,7 +67,7 @@ test('fresh initialize, initialized notification and filtered list',async()=>{
  const list=await post('tools/list');assert.equal(list.status,200);
  assert.match(list.text,/browser_tabs/);assert.doesNotMatch(list.text,/browser_run_code_unsafe/);
  assert.match(list.text,/mcpgo_browser_status/);
- assert.deepEqual(upstreamNames,['MCPGO']);
+ assert.deepEqual(upstreamNames,['MCP CLVN']);
 });
 test('dead shared session is reinitialized for the next new client',async()=>{
  generation++;currentSession='session-'+generation;
@@ -100,14 +100,14 @@ test('read-only session status never connects Chrome and subsequent reconnection
  const response=await fetch(url);
  assert.equal(response.status,200);
  const status=await response.json();
- assert.equal(status.sessionName,'MCPGO');
+ assert.equal(status.sessionName,'MCP CLVN');
  assert.equal(status.mcp,'ready');
  assert.ok(['unknown','connected'].includes(status.browser));
  assert.equal(toolCalls,before);
  const tool=await post('tools/call',{name:'mcpgo_browser_status',arguments:{}});
  assert.equal(tool.status,200);
  assert.equal(toolCalls,before);
- assert.ok(upstreamNames.every(name=>name==='MCPGO'));
+ assert.ok(upstreamNames.every(name=>name==='MCP CLVN'));
 });
 
 test('tab lease prevents multiple agents and legacy clients from acting on owned tabs',async()=>{

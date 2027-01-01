@@ -54,7 +54,7 @@ test('SSE tool result keeps media, structuredContent, JSON-RPC and short workspa
  assert.equal(parsed.result.content[1].text,'### Result\nclicked');
  assert.match(parsed.result.content[2].text,new RegExp('workspace_id: '+ws));
  const once=attachWorkspace(parsed.result,ws);
- assert.equal(once.content.filter(c=>c.text?.startsWith('### McpGo browser workspace')).length,1);
+ assert.equal(once.content.filter(c=>c.text?.startsWith('### MCP CLVN browser workspace')).length,1);
 });
 test('JSON tool result and strict tool schemas support workspace_id without modifying input or error messages',()=>{
  const ws=new BrowserWorkspaceRegistry().ensure('agent-A');

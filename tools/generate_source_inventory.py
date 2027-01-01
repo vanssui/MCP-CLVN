@@ -1,4 +1,4 @@
-"""Generate a source-only inventory of McpGo code for documentation/auditing.
+"""Generate a source-only inventory of MCP CLVN code for documentation/auditing.
 
 Never reads local runtime configuration or includes caches, logs, history binaries.
 Use --check in CI to detect a stale generated inventory.
@@ -50,7 +50,7 @@ def content():
         lines = b.count(b"\n") + (1 if b and not b.endswith(b"\n") else 0)
         rel = p.relative_to(ROOT).as_posix()
         rows.append(f"| `{rel}` | {lines} | `{digest}` |")
-    header = """# McpGo — source code inventory
+    header = """# MCP CLVN — source code inventory
 
 Этот файл сгенерирован из **исходных файлов**, без локальных данных, compiled app, node_modules, логов, исторических backup и private configuration. SHA-256 здесь усечён до первых 16 hex **только для сравнения версий**, не для release integrity. Для проверяемых релизов нужны полные хэши артефактов и подписанные теги.
 

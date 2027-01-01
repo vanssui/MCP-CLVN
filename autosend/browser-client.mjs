@@ -1,6 +1,6 @@
 /**
  * Single long-lived MCP connection to the dedicated Playwright Extension
- * backend (MCPGO AutoSend group, localhost:8932).
+ * backend (MCP CLVN AutoSend group, localhost:8932).
  *
  * Deliberately NOT the general-purpose Browser MCP proxy. The scheduler has
  * no access to the other agents' tabs and does not create/navigate/close tabs.
@@ -59,7 +59,7 @@ export class ExtensionMcpClient {
    this.initPromise=(async()=>{
     try{
      const init=await this.request('initialize',{protocolVersion:PROTOCOL,capabilities:{},
-      clientInfo:{name:'MCPGO AutoSend',version:'2.0.0'}});
+      clientInfo:{name:'MCP CLVN AutoSend',version:'2.0.0'}});
      if(!init?.result?.serverInfo)throw Error('Official Playwright MCP initialization failed');
      await this.request('notifications/initialized');
      this.initialized=true;

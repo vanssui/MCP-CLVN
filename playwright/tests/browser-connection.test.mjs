@@ -29,7 +29,7 @@ test('token enables one persistent Playwright Extension browser shared between H
     assert.ok(cfg.args.includes('--shared-browser-context'));
     assert.ok(!cfg.args.includes('--cdp-endpoint'));
     assert.equal(cfg.env.PLAYWRIGHT_MCP_EXTENSION_TOKEN,'abcdefghijklmnopqrstuvwxyz012345');
-    assert.equal(cfg.env.PLAYWRIGHT_MCP_SESSION_NAME,'MCPGO');
+    assert.equal(cfg.env.PLAYWRIGHT_MCP_SESSION_NAME,'MCP CLVN');
     assert.equal(cfg.env.PLAYWRIGHT_MCP_SESSION_COLOR,'purple');
     assert.ok(!cfg.args.join(' ').includes('abcdefghijklmnopqrstuvwxyz012345'));
   });
@@ -71,7 +71,7 @@ test('AutoSend is a dedicated client group and does not have a CDP fallback',()=
   env:{PLAYWRIGHT_MCP_EXTENSION_TOKEN:'abcdefghijklmnopqrstuvwxyz012345'},
   settingsDir:'/nonexistent'});
  assert.equal(cfg.port,8932);
- assert.equal(cfg.env.PLAYWRIGHT_MCP_SESSION_NAME,'MCPGO AutoSend');
+ assert.equal(cfg.env.PLAYWRIGHT_MCP_SESSION_NAME,'MCP CLVN AutoSend');
  assert.equal(cfg.env.PLAYWRIGHT_MCP_SESSION_COLOR,'blue');
  assert.ok(cfg.args.includes('--extension'));
  assert.ok(cfg.args.includes('--shared-browser-context'));

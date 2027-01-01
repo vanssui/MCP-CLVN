@@ -85,5 +85,5 @@ if (invoked) {
   const source=fs.readFileSync(file,'utf8');
   const result=patchSource(source);
   if (result.modified) fs.writeFileSync(file,result.source);
-  console.log(result.modified?'McpGo Playwright metadata workaround applied':'McpGo Playwright patches already applied');
+  console.log(result.modified?'MCP CLVN Playwright metadata workaround applied':'MCP CLVN Playwright patches already applied');
 }

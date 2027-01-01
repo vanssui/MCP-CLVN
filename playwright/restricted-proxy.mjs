@@ -13,7 +13,7 @@ import {MODERN_PROTOCOL,validateModernRequest,normalizedConversationHint,
 
 const MODE = process.argv[2] || 'shared';
 if (MODE !== 'shared') throw Error('Only the official Playwright Extension shared browser is supported');
-// ChatGPT's existing installed MCPGO Browser plugin still invokes the 2025
+// ChatGPT's existing installed MCP CLVN Browser plugin still invokes the 2025
 // envelope (verified with a real browser_tabs tool, not a synthetic client).
 // Temporarily negotiate both wire protocols until the existing plugin is
 // refreshed. New clients get 2026; MCPGO_DISABLE_LEGACY=1 cuts over strictly.
@@ -44,7 +44,7 @@ function ownershipConflict(owner,caller,{mode='unknown',tool='unknown'}={}){
   const message='TAB_OWNED_BY_ANOTHER_AGENT owner_scope='+scopeAlias(owner)+
     ' requester_scope='+scopeAlias(caller)+' reason=workspace_mismatch'+
     ' (reuse workspace_id from YOUR previous browser result; reassignment denied)';
-  console.warn('[McpGo ownership denied] owner_scope='+scopeAlias(owner)+
+  console.warn('[MCP CLVN ownership denied] owner_scope='+scopeAlias(owner)+
     ' requester_scope='+scopeAlias(caller)+' scope_mode='+mode+
     ' tool='+String(tool).replace(/[^A-Za-z0-9_-]/g,'').slice(0,50));
   return message;
@@ -267,7 +267,7 @@ const rewriteJsonRpcId = (raw,id) => {
 
 const WORKSPACE_TOOL={
   name:'mcpgo_workspace',
-  description:'Get or resume the current McpGo browser workspace. Reuse workspace_id from a previous browser tool result when ChatGPT starts a fresh MCP session. An explicit workspace ID is a recovery locator, NOT a substitute for MCP authorization.',
+  description:'Get or resume the current MCP CLVN browser workspace. Reuse workspace_id from a previous browser tool result when ChatGPT starts a fresh MCP session. An explicit workspace ID is a recovery locator, NOT a substitute for MCP authorization.',
   inputSchema:{type:'object',properties:{workspace_id:{type:'string',description:'Optional workspace_id from a prior browser result to resume the same tabs.'}},additionalProperties:false}
 };
 const TAB_LEASE_TOOL={
@@ -300,7 +300,7 @@ const TAB_HANDLE_TOOL={
 };
 const SESSION_STATUS_TOOL={
   name:'mcpgo_browser_status',
-  description:'Read-only McpGo browser session diagnostics. Never contacts Chrome, creates tabs, or opens a Playwright extension connection. Browser state is last observed by a real tool, not a background probe.',
+  description:'Read-only MCP CLVN browser session diagnostics. Never contacts Chrome, creates tabs, or opens a Playwright extension connection. Browser state is last observed by a real tool, not a background probe.',
   inputSchema:{type:'object',properties:{},additionalProperties:false}
 };
 const UNSAFE = new Set(['browser_run_code_unsafe']);
@@ -442,7 +442,7 @@ const server = http.createServer(async (req,res) => {
     res.writeHead(200,{'content-type':'text/html; charset=utf-8',
       'cache-control':'no-store','content-security-policy':"default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
       'x-content-type-options':'nosniff','referrer-policy':'no-referrer'});
-    return res.end('<!doctype html><meta charset="utf-8"><title>Новая вкладка McpGo</title>');
+    return res.end('<!doctype html><meta charset="utf-8"><title>Новая вкладка MCP CLVN</title>');
   }
   if(req.url==='/healthz' && req.method==='GET'){
     // Passive telemetry: NO MCP initialize, tools/list, or browser tool call.
@@ -853,7 +853,7 @@ const server = http.createServer(async (req,res) => {
     if(isToolRequest && upstream.status===200 && workspaceId){
       try{responseBody=decorateMcpToolResponse(upstream.body,
         String(upstream.headers['content-type']||''),workspaceId);}
-      catch{return error(res,502,'Failed to attach McpGo workspace to tool result',data?.id??null);}
+      catch{return error(res,502,'Failed to attach MCP CLVN workspace to tool result',data?.id??null);}
     }
     if(res.mcpModern&&upstream.status===200){
       try{responseBody=modernizeResponse(responseBody,String(upstream.headers['content-type']||'application/json'));}

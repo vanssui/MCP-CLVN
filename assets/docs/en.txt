@@ -1,7 +1,7 @@
-MCP CLVN 1.2.2 · Apple silicon · macOS 14+
+MCP CLVN 1.2.3 · Apple silicon · macOS 14+
 1. Drag MCP CLVN to Applications and open the installed copy.
 2. This build is not notarized. If macOS cannot verify the developer, compare SHA-256 with the release. Only if you trust the source, use Open Anyway for MCP CLVN if offered in Privacy & Security. Stop on malware or damage warnings. Do not disable system security.
 3. Choose EN → Get started → Setup. You need Secure MCP Tunnels in OpenAI Platform and custom MCP connections in chat. Use separate tunnel IDs for Terminal and browser.
 4. Browser control requires Google Chrome. Install Playwright Extension from Setup and open Manage clients. Paste the token only in the secure field in the app, never in chat.
 5. Select the corresponding tools in chat. Test echo 'CLVN OK' and opening https://example.com via Playwright separately. Expect CLVN OK and Example Domain.
-Offline guide: … → User guide. If McpGo is already installed, finish active jobs and quit its UI before updating shared services.
+Offline guide: … → User guide. When upgrading, finish active jobs and quit the previous version before updating shared services.

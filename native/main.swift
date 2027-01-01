@@ -10,7 +10,7 @@ enum CLVNLanguage {
         Link(destination:store){Label("Playwright Extension ↗",systemImage:"globe")}
     }
 }
-enum McpGoPaths {
+enum CLVNPaths {
     static let userHome = FileManager.default.homeDirectoryForCurrentUser
     /// Distributable builds copy their signed runtime into writable Application Support.
     /// Local developer bundles without RuntimeSeed keep their original source root.
@@ -37,7 +37,7 @@ enum McpGoPaths {
             let python = seed.appendingPathComponent("vendor/python/bin/python3")
             guard fm.fileExists(atPath: helper.path),
                   fm.isExecutableFile(atPath: python.path) else {
-                NSLog("McpGo release runtime upgrader or bundled Python missing")
+                NSLog("MCP CLVN release runtime upgrader or bundled Python missing")
                 return installed.standardizedFileURL.path
             }
             if let bytes = try? Data(contentsOf:installed.appendingPathComponent("release-manifest.json")),
@@ -64,13 +64,13 @@ enum McpGoPaths {
             if operation.terminationStatus != 0 {
                 // The helper restores the previous runtime after an aborted
                 // switch. A failed upgrade never reruns first-time onboarding.
-                NSLog("McpGo runtime upgrade failed; previous installation retained")
+                NSLog("MCP CLVN runtime upgrade failed; previous installation retained")
             }
         } catch {
             OnboardingDiagnostics.record("mac.runtime.prepare.failure", [
                 "errorType": String(describing: type(of: error))
             ])
-            NSLog("McpGo runtime preparation failed: %@", error.localizedDescription)
+            NSLog("MCP CLVN runtime preparation failed: %@", error.localizedDescription)
         }
         return installed.standardizedFileURL.path
     }()
@@ -158,7 +158,7 @@ private struct LinkEvent:Identifiable {
     @Published var notice: String?
     @Published var updated: Date?
     private let base=URL(string:"http://127.0.0.1:8969")!
-    private let root=McpGoPaths.root
+    private let root=CLVNPaths.root
     private var poller:Timer?
     private var triedBootstrap=false
     init() {
@@ -170,7 +170,7 @@ private struct LinkEvent:Identifiable {
     private func startDashboard() {
         let uid=String(getuid())
         let svc="gui/\(uid)/com.mcphub.dashboard"
-        let plistPath=McpGoPaths.agentDirectory + "/com.mcphub.dashboard.plist"
+        let plistPath=CLVNPaths.agentDirectory + "/com.mcphub.dashboard.plist"
         guard let raw=FileManager.default.contents(atPath:plistPath),
               let plist=(try? PropertyListSerialization.propertyList(from:raw,format:nil))
                     as? [String:Any],
@@ -178,14 +178,14 @@ private struct LinkEvent:Identifiable {
               arguments.contains(where: {
                   URL(fileURLWithPath:$0).standardizedFileURL.path.hasPrefix(root + "/")
               }) else {
-            // Never bootstrap an existing LaunchAgent from another McpGo copy.
+            // Never bootstrap an existing LaunchAgent from another MCP CLVN copy.
             return
         }
         let p=Process(); p.executableURL=URL(fileURLWithPath:"/bin/launchctl")
         p.arguments=["bootstrap","gui/\(uid)",plistPath]
         p.standardOutput=Pipe(); p.standardError=Pipe()
         do { try p.run(); p.waitUntilExit() } catch { print("Dashboard bootstrap: \(error)") }
-        print("McpGo dashboard bootstrap checked: \(svc)")
+        print("MCP CLVN dashboard bootstrap checked: \(svc)")
     }
     @Published var actionError:String?
     private var previous:Sample?
@@ -256,7 +256,7 @@ private struct LinkEvent:Identifiable {
 
     func openLogs() {
         // Logs belong to ~/Library/Logs/McpGo, not Runtime/logs.
-        let folder=McpGoPaths.userHome.appendingPathComponent(
+        let folder=CLVNPaths.userHome.appendingPathComponent(
             "Library/Logs/McpGo", isDirectory:true)
         do {
             try FileManager.default.createDirectory(
@@ -441,7 +441,7 @@ private struct DashboardView: View {
     @AppStorage("clvn.language") private var language="ru"
     @EnvironmentObject private var model: HubModel
     @StateObject private var bus = AgentBus()
-    @State private var section = McpGoPaths.shouldShowOnboarding ? "guide" : "overview"
+    @State private var section = CLVNPaths.shouldShowOnboarding ? "guide" : "overview"
 
     private var terminalOn: Bool {
         guard let t=model.state?.terminal else {return false}

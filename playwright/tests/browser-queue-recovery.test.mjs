@@ -10,7 +10,7 @@ import {modernHeaders,modernParams} from '../mcp-modern-protocol.mjs';
 class ProxyTestClient{
  constructor(url,fetcher,scope){this.url=url;this.fetcher=fetcher;this.scope=scope;this.id=0;}
  async request(method,params={}){
-  const args=modernParams(params,'McpGo Browser Test');
+  const args=modernParams(params,'MCP CLVN Browser Test');
   const req={jsonrpc:'2.0',id:++this.id,method,params:args};
   const response=await this.fetcher(this.url,{method:'POST',headers:{
    ...modernHeaders(method,args),'x-mcpgo-conversation-id':this.scope

@@ -5,7 +5,7 @@ import {homedir} from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {detectUniqueExtensionProfile} from '../playwright/chrome-profile.mjs';
 
-// The browser backend must always use the Playwright installation bundled with McpGo.
+// The browser backend must always use the Playwright installation bundled with MCP CLVN.
 const mcp=fileURLToPath(new URL('../playwright/',import.meta.url)).replace(/\/$/,'');
 const defaultSettingsDir=join(homedir(),'Library','Application Support','McpGo','playwright');
 
@@ -51,7 +51,7 @@ export function browserConfig({env=process.env,settingsDir=defaultSettingsDir,ba
     if(!token) throw Error('Playwright extension token not configured. Run: bash playwright/configure-extension.sh');
     validateToken(token);
     childEnv.PLAYWRIGHT_MCP_EXTENSION_TOKEN=token;
-    childEnv.PLAYWRIGHT_MCP_SESSION_NAME=role==='autosend'?'MCPGO AutoSend':'MCPGO';
+    childEnv.PLAYWRIGHT_MCP_SESSION_NAME=role==='autosend'?'MCP CLVN AutoSend':'MCP CLVN';
     childEnv.PLAYWRIGHT_MCP_SESSION_COLOR=role==='autosend'?'blue':'purple';
     // One backend process per extension client/group. AutoSend never uses the
     // MCPGo Browser agent's shared tab group or its tab-index registry.
@@ -71,7 +71,7 @@ function main() {
   let cfg;
   const role=process.argv.includes('--autosend')?'autosend':'browser';
   try { cfg=browserConfig({role}); }
-  catch(e) { console.error('McpGo browser setup:',e.message); process.exitCode=2; return; }
+  catch(e) { console.error('MCP CLVN browser setup:',e.message); process.exitCode=2; return; }
   console.log('Playwright '+cfg.mode+' connecting to existing Chrome on 127.0.0.1:'+cfg.port+' (shared safe proxy)');
   const child=spawn(process.execPath,[...cfg.args,...process.argv.slice(2).filter(a=>a!=='--autosend')],{cwd:mcp,env:cfg.env,stdio:'inherit'});
   for(const signal of ['SIGINT','SIGTERM']) process.on(signal,()=>child.kill(signal));

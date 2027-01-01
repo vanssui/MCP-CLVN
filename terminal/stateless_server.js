@@ -11,7 +11,7 @@ const interactive=require('./interactive_runtime.cjs');
 const files=process.env.MCPGO_ENABLE_FILES==='1'?require('./files_tools.cjs'):null;
 const MCP_VERSION=require('./mcp-version.json').version;
 const modernProtocol=import('../playwright/mcp-modern-protocol.mjs');
-const SERVER_INFO={name:'McpGo Terminal MCP',version:MCP_VERSION};
+const SERVER_INFO={name:'MCP CLVN Terminal MCP',version:MCP_VERSION};
 // Actual existing ChatGPT Terminal plugin still uses the 2025 envelope. Keep
 // transitional compatibility until it negotiates 2026. Strict mode is opt-in.
 const LEGACY_COMPAT=process.env.MCPGO_DISABLE_LEGACY!=='1';

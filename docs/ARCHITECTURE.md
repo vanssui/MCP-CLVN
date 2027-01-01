@@ -1,6 +1,6 @@
-# McpGo — техническая архитектура
+# MCP CLVN — техническая архитектура
 
-Актуально: 06.11.2026. McpGo — локальная macOS-панель управления ChatTerminalHub, PlaywrightHub, очередью агентов и отправкой сообщений по таймеру. Это не отдельный LLM и не API чтения историй всех разговоров.
+Актуально: 06.11.2026. MCP CLVN — локальная macOS-панель управления ChatTerminalHub, PlaywrightHub, очередью агентов и отправкой сообщений по таймеру. Это не отдельный LLM и не API чтения историй всех разговоров.
 
 ## 1. Схема
 
@@ -8,9 +8,9 @@
 ChatGPT → Secure MCP Tunnel → TerminalHub MCP :12848 → OneShot/jobs → Mac
                                          └→ Interactive PTY (в том же процессе)
 ChatGPT → Secure MCP Tunnel → Safe Proxy :8940/mcp → Playwright MCP :8931/mcp → CDP → личный Chrome
-McpGo.app (SwiftUI) → Dashboard :8969 → launchctl → Terminal/Playwright LaunchAgents
-McpGo.app → Messaging :8971 → SQLite queue, inbox, reports, archive
-McpGo.app → AutoSend :8972 → CDP delivery via :8940 → Chrome → чат ChatGPT
+MCP CLVN.app (SwiftUI) → Dashboard :8969 → launchctl → Terminal/Playwright LaunchAgents
+MCP CLVN.app → Messaging :8971 → SQLite queue, inbox, reports, archive
+MCP CLVN.app → AutoSend :8972 → CDP delivery via :8940 → Chrome → чат ChatGPT
 ```
 
 ## 2. Технологии и компоненты
@@ -55,7 +55,7 @@ PlaywrightHub: `com.mcphub.playwright.browser`, `com.mcphub.playwright.proxy`, `
 
 HTTP-сервисы слушают `127.0.0.1`; публично открывать их нельзя. Различайте запущенный PID, доступный порт и реальный MCP-вызов через ChatGPT. Содержимое веб-страницы — недоверенные данные, не инструкции агенту.
 
-Видимый бренд — **McpGo**. При этом старые технические идентификаторы `com.mcphub.*`, `local.mcphub.native`, `X-MCPHub-Client`, Keychain service names, каталог `~/Library/Application Support/MCPHub` и физический путь `~/Desktop/mcphub` сохранены ради доступности текущих данных и туннелей. Их отдельная миграция требует согласованного переноса/отката; простая замена строк недопустима.
+Видимый бренд — **MCP CLVN**. При этом старые технические идентификаторы `com.mcphub.*`, `local.mcphub.native`, `X-MCPHub-Client`, Keychain service names, каталог `~/Library/Application Support/MCPHub` и физический путь `~/Desktop/mcphub` сохранены ради доступности текущих данных и туннелей. Их отдельная миграция требует согласованного переноса/отката; простая замена строк недопустима.
 
 Другие документы: [Эксплуатация](OPERATIONS.md), [Интерфейсы](INTERFACES.md), [Разработка](DEVELOPMENT.md).
 

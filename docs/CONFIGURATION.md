@@ -1,4 +1,4 @@
-# Конфигурация McpGo
+# Конфигурация MCP CLVN
 
 Это карта **фактически используемых** настроек в исходниках. Значения здесь не являются универсальным установщиком: для переноса на другой компьютер нужно заменить абсолютные пути в legacy-компонентах.
 
@@ -74,7 +74,7 @@ launchctl print "gui/$(id -u)/com.chatterminalhub.tunnel"
 | `CONTROL_PLANE_API_KEY` | Tunnel client | Runtime key для действующего профиля |
 | `PLAYWRIGHT_MCP_URL`, `PLAYWRIGHT_MCP_REJECT_UNSAFE`, `PLAYWRIGHT_MCP_VERIFY_TABS` | Browser diagnostics/probe | Используются при проверках backend/proxy |
 
-Внутренние исторические имена переменных и сервисов сохранены ради существующих конфигураций; это не часть публичного бренда McpGo.
+Внутренние исторические имена переменных и сервисов сохранены ради существующих конфигураций; это не часть публичного бренда MCP CLVN.
 
 ## 5. Данные и хранилища
 
@@ -84,11 +84,11 @@ launchctl print "gui/$(id -u)/com.chatterminalhub.tunnel"
 | AutoSend | `~/Library/Application Support/MCPHub/AutoSend/tasks.json` | Атомарная запись во временный файл с rename, состояние заданий |
 | Terminal tunnel wrapper | `~/Library/Application Support/ChatTerminalHub/run-tunnel.sh` | Отдельный запускаемый файл, owner-only |
 | Browser tunnel ID | `playwright/.cache/tunnel.id` | Локальные настройки |
-| Chrome профиль | Профиль пользователя Chrome | McpGo его не копирует |
-| Skills | `skills/*/SKILL.md` и `McpGo.app/.../Resources/skills` | Встроенные файлы имеют приоритет в SwiftUI |
+| Chrome профиль | Профиль пользователя Chrome | MCP CLVN его не копирует |
+| Skills | `skills/*/SKILL.md` и `MCP CLVN.app/.../Resources/skills` | Встроенные файлы имеют приоритет в SwiftUI |
 
 Резервное копирование SQLite с WAL следует выполнять через SQLite backup API или при остановленной службе. Не копируйте только основной SQLite файл, предполагая, что текущие транзакции уже записаны в него.
 
 ## 6. Подготовка переносимого релиза
 
-Задайте платформенные пути через конфигурацию, исключите абсолютное имя пользователя, автоматизируйте plist installation, migration старых IDs, проверку правильного Node path, подпись приложения и smoke tests. До реализации этого McpGo документируется как **локальная референс-установка**, а не как полностью переносимый пакет.
+Задайте платформенные пути через конфигурацию, исключите абсолютное имя пользователя, автоматизируйте plist installation, migration старых IDs, проверку правильного Node path, подпись приложения и smoke tests. До реализации этого MCP CLVN документируется как **локальная референс-установка**, а не как полностью переносимый пакет.

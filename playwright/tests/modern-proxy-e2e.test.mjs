@@ -96,7 +96,7 @@ const expectModern=r=>{
  assert.equal(r.status,200,JSON.stringify(r.result));
  assert.equal(r.session,null,'2026-07-28 MUST NOT emit Mcp-Session-Id');
  assert.equal(r.result?.result?.resultType,'complete');
- assert.equal(r.result.result._meta[SERVER_META_KEY].name,'McpGo-Browser');
+ assert.equal(r.result.result._meta[SERVER_META_KEY].name,'MCP CLVN-Browser');
 };
 
 test('modern discovery is independent; existing ChatGPT legacy client remains supported temporarily',async()=>{

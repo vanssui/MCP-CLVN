@@ -1,4 +1,4 @@
-# ChatTerminalHub — терминальный модуль McpGo
+# ChatTerminalHub — терминальный модуль MCP CLVN
 
 ## Назначение
 
@@ -37,7 +37,7 @@
 | `com.chatterminalhub.oneshot` | Единый Terminal MCP, Jobs, PTY, локальная панель 12848 |
 | `com.chatterminalhub.tunnel` | Secure MCP tunnel |
 
-Активный wrapper туннеля находится в `~/Library/Application Support/ChatTerminalHub/run-tunnel.sh` (owner-only), а шаблон в `launchagents/com.chatterminalhub.tunnel.plist`. Dashboard McpGo умеет исправлять существующие plist, ранее указывавшие на Desktop. При изменении активного plist может потребоваться `bootout` и `bootstrap`.
+Активный wrapper туннеля находится в `~/Library/Application Support/ChatTerminalHub/run-tunnel.sh` (owner-only), а шаблон в `launchagents/com.chatterminalhub.tunnel.plist`. Dashboard MCP CLVN умеет исправлять существующие plist, ранее указывавшие на Desktop. При изменении активного plist может потребоваться `bootout` и `bootstrap`.
 
 ## Операционный сценарий
 

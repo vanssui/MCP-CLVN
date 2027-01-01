@@ -202,7 +202,7 @@ private struct AutoSendResponse: Decodable {
             }
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(key,forType:.string)
-            notice=L("Код сопряжения скопирован. Вставь его в окно расширения McpGo Scheduler в Chrome.","Pairing code copied")
+            notice=L("Код сопряжения скопирован. Вставь его в окно расширения MCP CLVN Scheduler в Chrome.","Pairing code copied")
             error=nil
         } catch {self.error=error.localizedDescription}
     }
@@ -932,7 +932,7 @@ struct ScheduledMessagesView:View {
                 Button {
                     confirmation=Confirmation(id:task.id,action:"confirm_received",
                         title:L("Подтвердить отправку вручную?","Confirm delivery manually?"),
-                        explanation:L("Используй только если лично видишь новое сообщение в указанном чате ChatGPT. McpGo отметит попытку как подтверждённую вручную, но НЕ отправит текст повторно и оставит расписание на паузе.","Only confirm if you can see the message in the intended chat."))
+                        explanation:L("Используй только если лично видишь новое сообщение в указанном чате ChatGPT. MCP CLVN отметит попытку как подтверждённую вручную, но НЕ отправит текст повторно и оставит расписание на паузе.","Only confirm if you can see the message in the intended chat."))
                 } label: {
                     Label(L("Сообщение уже в чате · подтвердить вручную","Message is in chat · confirm"),systemImage:"checkmark.seal")
                         .font(.system(size:11.5,weight:.medium))

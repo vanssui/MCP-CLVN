@@ -1,4 +1,4 @@
-# McpGo — сетевые интерфейсы, данные и контракты
+# MCP CLVN — сетевые интерфейсы, данные и контракты
 
 Актуально: 06.11.2026. Фактические тела запросов и обработка ошибок определяются исходным кодом указанных HTTP handlers. Таблица — карта навигации, а не формальная OpenAPI schema.
 
@@ -39,11 +39,11 @@
 - `playwright/.cache/tunnel.id` и настройки tunnel-client: конфигурация подключения Playwright.
 - `~/Library/Application Support/ChatTerminalHub/run-tunnel.sh`: исполняемый скрипт terminal tunnel.
 - `~/Library/LaunchAgents/*.plist`: действующие настройки запуска; project templates не заменяют их автоматически.
-- `McpGo.app/Contents/Resources/skills/*/SKILL.md`: встроенные тексты, приоритетные в интерфейсе.
+- `MCP CLVN.app/Contents/Resources/skills/*/SKILL.md`: встроенные тексты, приоритетные в интерфейсе.
 
 ## Контракты совместимости
 
-Не изменять без миграции: `com.mcphub.*` labels, `local.mcphub.native` bundle ID, `X-MCPHub-Client` заголовок, Keychain service identifiers, абсолютный путь исходного каталога и исходные имена баз/каталогов. McpGo — публичное имя проекта и UI; внутренние legacy ID не являются ошибкой переименования.
+Не изменять без миграции: `com.mcphub.*` labels, `local.mcphub.native` bundle ID, `X-MCPHub-Client` заголовок, Keychain service identifiers, абсолютный путь исходного каталога и исходные имена баз/каталогов. MCP CLVN — публичное имя проекта и UI; внутренние legacy ID не являются ошибкой переименования.
 
 
 ---

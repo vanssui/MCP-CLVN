@@ -9,7 +9,7 @@ import UniformTypeIdentifiers
 enum OnboardingDiagnostics {
     static let folder = FileManager.default.homeDirectoryForCurrentUser
         .appendingPathComponent("Library/Application Support/McpGo/Onboarding/Logs")
-    private static let queue = DispatchQueue(label: "ru.mcpgo.onboarding.diagnostics")
+    private static let queue = DispatchQueue(label: "ru.clvn.onboarding.diagnostics")
 
     static func record(_ name: String, _ details: [String: Any] = [:]) {
         queue.sync {
@@ -61,7 +61,7 @@ private enum WizardBridge {
         var errorDescription: String? { if case .failed(let s) = self { return s }; return nil }
     }
     static func perform(_ action: String, _ data: [String: Any] = [:]) async throws -> [String: Any] {
-        let root = McpGoPaths.root
+        let root = CLVNPaths.root
         let payload = try JSONSerialization.data(withJSONObject: data)
         OnboardingDiagnostics.record("mac.wizard.action.requested", [
             "action": action, "payloadFields": Array(data.keys).sorted(), "payloadBytes": payload.count
@@ -214,7 +214,7 @@ private enum WizardBridge {
                         : browserDetail)
             } else if action == "activate-browser-extension" {
                 note = result["verified"] as? Bool == true
-                    ? L("Playwright Extension подключено. Вкладки открываются в группе MCPGO в фоновом режиме.","Playwright Extension connected.")
+                    ? L("Playwright Extension подключено. Вкладки открываются в группе MCP CLVN в фоновом режиме.","Playwright Extension connected.")
                     : L("Проверка расширения не подтверждена.","Extension connection not verified.")
             } else if action == "discover" {
                 let arr = result["tunnels"] as? [[String:Any]] ?? []
@@ -245,11 +245,11 @@ private enum WizardBridge {
                 note = action == "provision" ? L("Туннели созданы или безопасно восстановлены.","Tunnels created or safely recovered.") :
                        action == "import" ? L("Tunnel ID сохранены. Подтвердите права на их использование.","Tunnel IDs saved. Confirm permission to use them.") :
                        action == "configure" ? L("Runtime API Key сохранён в Keychain, профили настроены. Теперь запускаем локальные службы.","Runtime API key saved to Keychain. Starting local services.") :
-                       action == "install" ? L("Службы McpGo установлены.","MCP CLVN services installed.") :
+                       action == "install" ? L("Службы MCP CLVN установлены.","MCP CLVN services installed.") :
                        action == "install-deps" ? L("Зависимости Playwright проверены и установлены.","Playwright dependencies checked.") :
                        action == "start-local" ? L("Команда запуска локальных служб выполнена. Проверьте их доступность.","Local service startup requested.") :
                        action == "chatgpt-instructions" ? L("Инструкция ChatGPT подтверждена.","ChatGPT instructions acknowledged.") :
-                       action == "dismiss" ? L("Мастер можно открыть снова из McpGo.","Reopen Setup from the menu at any time.") : ""
+                       action == "dismiss" ? L("Мастер можно открыть снова из MCP CLVN.","Reopen Setup from the menu at any time.") : ""
             }
             await refresh()
             if let onSuccess { page = onSuccess }
@@ -396,7 +396,7 @@ struct OnboardingView: View {
         let panel = NSSavePanel()
         panel.title = L("Экспорт диагностики первого подключения","Export setup diagnostics")
         panel.allowedContentTypes = [.zip]
-        panel.nameFieldStringValue = "mcpgo-onboarding-diagnostics-" +
+        panel.nameFieldStringValue = "clvn-onboarding-diagnostics-" +
             String(ISO8601DateFormatter().string(from: Date()).prefix(10)) + ".zip"
         guard panel.runModal() == .OK, let location = panel.url else { return }
         Task {
@@ -461,7 +461,7 @@ struct OnboardingView: View {
             Text(ready
                  ? L("Найден Chrome \(version ?? ""). Фоновый режим доступен.","Chrome \(version ?? "") detected. Background mode available.")
                  : (version == nil
-                    ? L("Не удалось определить версию установленного Google Chrome. Это не означает, что браузер устарел. McpGo проверил стандартные папки и системный индекс macOS.","Unable to detect Chrome version.")
+                    ? L("Не удалось определить версию установленного Google Chrome. Это не означает, что браузер устарел. MCP CLVN проверил стандартные папки и системный индекс macOS.","Unable to detect Chrome version.")
                     : L("Найден Chrome \(version!). Для дополнительного фонового режима без переключения окон нужен Chrome 158.0.8127.2 или новее. Ваша версия может быть последней доступной стабильной.","Chrome \(version!) detected. Optional background mode requires Chrome 158.0.8127.2 or newer. Your version may be the latest stable build.")))
                 .font(.system(size:12))
                 .foregroundStyle(Palette.muted)
@@ -510,7 +510,7 @@ struct OnboardingView: View {
                         detail:L("macOS 14+ и Apple Silicon","macOS 14+ and Apple silicon"),
                         checks:["macos","architecture","platform"])
                     Divider().overlay(Palette.stroke)
-                    preflightSummaryRow(L("Компоненты McpGo готовы","MCP CLVN components ready"),
+                    preflightSummaryRow(L("Компоненты MCP CLVN готовы","MCP CLVN components ready"),
                         detail:L("Не нужно устанавливать Node.js или Python отдельно","No separate Node.js or Python installation needed."),
                         checks:["node","npm","python","tunnel-client","bundle","source"])
                     Divider().overlay(Palette.stroke)
@@ -634,7 +634,7 @@ struct OnboardingView: View {
                             Text(L("1. В разделе Admin keys нажми «Create new Admin key».","1. Under Admin keys, select Create."))
                                 .font(.system(size:12,weight:.medium))
                                 .foregroundStyle(Palette.ink)
-                            adminHelpImage(
+                            setupExample(
                                 "admin-key-list",
                                 description:L("Список Admin keys с выделенной кнопкой Create new Admin key","Admin keys list with Create highlighted"),
                                 maxWidth:800
@@ -644,7 +644,7 @@ struct OnboardingView: View {
                                 .font(.system(size:12,weight:.medium))
                                 .foregroundStyle(Palette.ink)
                                 .fixedSize(horizontal:false,vertical:true)
-                            adminHelpImage(
+                            setupExample(
                                 "admin-key-dialog",
                                 description:L("Форма создания ключа с выделенной кнопкой Create admin key","Key creation form"),
                                 maxWidth:520
@@ -667,7 +667,7 @@ struct OnboardingView: View {
                     SecureField(L("Вставь Admin API Key (временный)","Temporary Admin API Key"),text:$adminKey)
                         .textFieldStyle(.roundedBorder)
                         .privacySensitive()
-                    Label(L("Это не подписка ChatGPT и не ключ для постоянной работы. McpGo передаёт его только на время проверки и создания туннелей.","This is neither a ChatGPT subscription nor a regular project key."),
+                    Label(L("Это не подписка ChatGPT и не ключ для постоянной работы. MCP CLVN передаёт его только на время проверки и создания туннелей.","This is neither a ChatGPT subscription nor a regular project key."),
                           systemImage:"lock.shield")
                         .font(.system(size:11))
                         .foregroundStyle(Palette.muted)
@@ -754,28 +754,25 @@ struct OnboardingView: View {
         return isOrganizationIDValid && !key.isEmpty
     }
 
-    private func adminHelpImage(_ name: String, description: String,
-                                maxWidth: CGFloat) -> some View {
-        let path = Bundle.main.resourceURL?
-            .appendingPathComponent("HelpImages")
-            .appendingPathComponent(name + ".png")
-        return Group {
-            if let path, let screenshot = NSImage(contentsOf: path) {
-                Image(nsImage:screenshot)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(maxWidth:maxWidth)
-                    .clipShape(RoundedRectangle(cornerRadius:9))
-                    .overlay(RoundedRectangle(cornerRadius:9)
-                        .stroke(Palette.stroke.opacity(0.7)))
-                    .accessibilityLabel(description)
-            } else {
-                Label(L("Скриншот недоступен. Открой ссылку Admin API Keys выше.","Screenshot unavailable. Follow the link instead."),
-                      systemImage:"photo.badge.exclamationmark")
-                    .font(.system(size:11))
-                    .foregroundStyle(Palette.warning)
+    private func setupExample(_ name:String,description:String,maxWidth:CGFloat=620)->some View {
+        let steps:[String:[String]]=[
+            "admin-key-list":["OpenAI Platform","Admin keys","Create new Admin key"],
+            "admin-key-dialog":["MCP CLVN",L("Срок и разрешения","Expiry and permissions"),"Create admin key"],
+            "chatgpt-plugin-menu":["ChatGPT",L("Плагины","Plugins"),L("Добавить сервер MCP","Add MCP server")],
+            "chatgpt-server-form":["MCP CLVN Terminal",L("Туннель","Tunnel"),L("Твой Tunnel ID","Your Tunnel ID")],
+            "chatgpt-connect-confirmation":["MCP CLVN Terminal",L("Подключить","Connect")]
+        ]
+        return VStack(alignment:.leading,spacing:9) {
+            ForEach(Array((steps[name] ?? []).enumerated()),id:\.offset){idx,label in
+                HStack(spacing:12){
+                    Image(systemName:idx==0 ? "circle.fill":"arrow.turn.down.right").frame(width:16)
+                        .foregroundStyle(Palette.accent)
+                    Text(label).font(.system(size:13,weight:.medium)).foregroundStyle(Palette.ink)
+                }
             }
-        }
+        }.padding(15).frame(maxWidth:maxWidth,alignment:.leading)
+        .background(Palette.inner,in:RoundedRectangle(cornerRadius:9))
+        .accessibilityElement(children:.combine).accessibilityHint(description)
     }
 
     private func setupExternalLink(_ title: String, _ url: String) -> some View {
@@ -1095,7 +1092,7 @@ struct OnboardingView: View {
                         .pickerStyle(.segmented)
 
                         if runtimeMode == "auto" {
-                            Label(L("С твоего подтверждения McpGo создаст отдельный Service Account с доступом только Tunnels Read + Use, выпустит ключ и сохранит его в Keychain.","With your approval, the assistant will create restricted credentials."),
+                            Label(L("С твоего подтверждения MCP CLVN создаст отдельный Service Account с доступом только Tunnels Read + Use, выпустит ключ и сохранит его в Keychain.","With your approval, the assistant will create restricted credentials."),
                                   systemImage:"wand.and.stars")
                                 .font(.system(size:12))
                                 .foregroundStyle(Palette.ink)
@@ -1266,7 +1263,7 @@ struct OnboardingView: View {
                                 }
 
                                 Picker(L("Проект OpenAI","OpenAI project"),selection:$runtimeProjectMode) {
-                                    Text(L("Создать проект McpGo","Create McpGo project")).tag("create")
+                                    Text(L("Создать проект MCP CLVN","Create MCP CLVN project")).tag("create")
                                     Text(L("Использовать существующий","Use existing")).tag("existing")
                                 }
                                 .pickerStyle(.segmented)
@@ -1283,7 +1280,7 @@ struct OnboardingView: View {
                                             if recoveryDefaultProject {
                                                 Label(L("Ранее выбран Default project. ","Default project selected previously. ") +
                                                       L("Он не подходит для Service Account. ","Service accounts are not supported there. ") +
-                                                      L("Создадим отдельный проект McpGo ","A separate McpGo project will be created ") +
+                                                      L("Создадим отдельный проект MCP CLVN ","A separate MCP CLVN project will be created ") +
                                                       L("после твоего подтверждения.","after approval."),
                                                       systemImage:"exclamationmark.triangle")
                                                     .font(.system(size:12))
@@ -1298,7 +1295,7 @@ struct OnboardingView: View {
                                                     .foregroundStyle(Palette.warning)
                                                     .fixedSize(horizontal:false,vertical:true)
                                             } else {
-                                                Label(L("Прежний проект подходит. McpGo ","Previous project is eligible. MCP CLVN ") +
+                                                Label(L("Прежний проект подходит. MCP CLVN ","Previous project is eligible. MCP CLVN ") +
                                                       L("использует его повторно, без создания нового.","will reuse it without creating another."),
                                                       systemImage:"checkmark.circle.fill")
                                                     .font(.system(size:12))
@@ -1307,14 +1304,14 @@ struct OnboardingView: View {
                                             }
                                             if recoveryRoleFound {
                                                 Label(recoveryRoleValid
-                                                      ? L("Роль McpGo найдена и подтверждена. ","Existing McpGo role verified. ") +
+                                                      ? L("Роль MCP CLVN найдена и подтверждена. ","Existing MCP CLVN role verified. ") +
                                                         L("Повторное создание не требуется.","No new role needed.")
                                                       : (recoveryRolePermissionsValid && !recoveryRoleHasValidID
                                                          ? L("Разрешения роли правильные, но OpenAI ","Permissions are correct, but OpenAI ") +
                                                            L("не вернул её корректный ID. ","did not return a valid role ID. ") +
                                                            L("Создавать новую роль нельзя.","Do not create another role.")
                                                          : L("Роль найдена, но её разрешения не подходят. ","Role found, but permissions differ. ") +
-                                                           L("McpGo может создать новую ограниченную роль ","A new restricted role can be created ") +
+                                                           L("MCP CLVN может создать новую ограниченную роль ","A new restricted role can be created ") +
                                                            L("после подтверждения.","after confirmation.")),
                                                       systemImage:recoveryRoleValid
                                                         ? "checkmark.circle.fill"
@@ -1362,7 +1359,7 @@ struct OnboardingView: View {
                                                     }
                                                     if !recoveryRolePermissionsValid {
                                                         Toggle(
-                                                            L("Разрешаю создать отдельную роль McpGo ","I approve a separate restricted role ") +
+                                                            L("Разрешаю создать отдельную роль MCP CLVN ","I approve a separate restricted role ") +
                                                             L("с Tunnels Read + Use. Прежнюю роль не изменять.","with Tunnels Read + Use. Keep the existing role unchanged."),
                                                             isOn:$recoveryRoleReplacementConfirmed
                                                         )
@@ -1399,7 +1396,7 @@ struct OnboardingView: View {
                                             }
                                         }
                                     } else {
-                                        Label(L("McpGo создаст отдельный проект, а затем ","MCP CLVN will create a separate project and ") +
+                                        Label(L("MCP CLVN создаст отдельный проект, а затем ","MCP CLVN will create a separate project and ") +
                                               L("ограниченный ключ для туннелей. ","a restricted key for tunnels.") +
                                               L("Не нужно создавать проект заранее.","No need to create a project first."),
                                               systemImage:"plus.circle.fill")
@@ -1416,7 +1413,7 @@ struct OnboardingView: View {
                                                   ? L("Создать безопасную роль и продолжить","Create restricted role and continue")
                                                   : (model.runtimeProjectSelected
                                                      ? L("Продолжить проверенную настройку","Continue verified setup")
-                                                     : L("Создать проект McpGo и ключ доступа","Create McpGo project and access key")),
+                                                     : L("Создать проект MCP CLVN и ключ доступа","Create MCP CLVN project and access key")),
                                                   systemImage:"wand.and.stars")
                                                 .font(.system(size:13,weight:.semibold))
                                         }
@@ -1440,7 +1437,7 @@ struct OnboardingView: View {
                                         }
                                         .disabled(adminKey.isEmpty || model.busy)
                                     } else if runtimeProjects.isEmpty {
-                                        Text(L("Подходящих проектов не найдено. Default project использовать нельзя. Выбери «Создать проект McpGo» выше.","No eligible projects. Default project is not supported. Choose Create McpGo project."))
+                                        Text(L("Подходящих проектов не найдено. Default project использовать нельзя. Выбери «Создать проект MCP CLVN» выше.","No eligible projects. Default project is not supported. Choose Create MCP CLVN project."))
                                             .font(.system(size:12))
                                             .foregroundStyle(Palette.warning)
                                             .fixedSize(horizontal:false,vertical:true)
@@ -1562,10 +1559,10 @@ struct OnboardingView: View {
                 if parsed.isEmpty {
                     model.note = L("Среди доступных проектов нет подходящих. ","No eligible project found. ") +
                                  L("Default project не поддерживает Service Accounts. ","Default project does not support this operation. ") +
-                                 L("Выбери «Создать проект McpGo».","Choose Create McpGo project.")
+                                 L("Выбери «Создать проект MCP CLVN».","Choose Create MCP CLVN project.")
                 } else {
                     model.note = L("Найдены подходящие проекты. Выбери нужный или ","Select an eligible project or ") +
-                                 L("создай отдельный проект McpGo.","create a separate McpGo project.")
+                                 L("создай отдельный проект MCP CLVN.","create a separate MCP CLVN project.")
                 }
             } catch {
                 model.error = error.localizedDescription
@@ -1819,7 +1816,7 @@ struct OnboardingView: View {
                 .foregroundStyle(Palette.muted)
             Label(L("Проверяются конфликты портов и принадлежность каждой службы.","Checking port conflicts and service ownership."),
                   systemImage:"lock.shield").font(.system(size:12))
-            Label(L("Другие установки McpGo не перезаписываются и не останавливаются.","Other installations will not be overwritten or stopped."),
+            Label(L("Другие установки MCP CLVN не перезаписываются и не останавливаются.","Other installations will not be overwritten or stopped."),
                   systemImage:"info.circle").font(.system(size:12))
             Button(L("Установить локальные службы","Install local services")) {
                 Task { await model.perform("install",data:["confirmed":true],onSuccess:4) }
@@ -1869,7 +1866,7 @@ struct OnboardingView: View {
                 .font(.system(size:13,weight:.semibold))
                 .foregroundStyle(Palette.ink)
             if model.browserMode == "extension" {
-                Label(L("Playwright Extension уже подключено · вкладки MCPGO в фоне","Playwright Extension connected · background MCPGO tabs"),
+                Label(L("Playwright Extension уже подключено · вкладки MCP CLVN в фоне","Playwright Extension connected · background MCP CLVN tabs"),
                       systemImage:"checkmark.circle.fill")
                     .font(.system(size:12,weight:.semibold))
                     .foregroundStyle(Palette.online)
@@ -1896,7 +1893,7 @@ struct OnboardingView: View {
                 }
                 .disabled(model.busy || extensionToken.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty)
                 Text(L("Подключение и список вкладок проверяются отдельно на порту 8999. ","Tab access is checked separately on port 8999. ") +
-                     L("Если проверка не пройдёт, McpGo сохранит предыдущие настройки. ","If verification fails, existing settings are retained. ") +
+                     L("Если проверка не пройдёт, MCP CLVN сохранит предыдущие настройки. ","If verification fails, existing settings are retained. ") +
                      L("На Chrome 157 служебная вкладка первого подключения может один раз перехватить фокус.","Chrome 157 may briefly focus the setup tab."))
                     .font(.system(size:11))
                     .foregroundStyle(Palette.muted)
@@ -2004,17 +2001,17 @@ struct OnboardingView: View {
                         .font(.system(size:12,weight:.semibold))
                         .foregroundStyle(Palette.ink)
                         .fixedSize(horizontal:false,vertical:true)
-                    chatgptHelpImage(
+                    setupExample(
                         "chatgpt-plugin-menu",
                         description:L("Страница ChatGPT Plugins с раскрытым меню «Добавить» и пунктом «Добавить пользовательский сервер MCP»","ChatGPT plugin menu")
                     )
-                    Text(L("3–5. Заполни форму подключения. Ниже пример для McpGo Terminal. Название и описание можно изменить. Вместо Tunnel ID на скриншоте используй ID, который создал твой мастер.","3–5. Use your own terminal ID, not the one shown in the example."))
+                    Text(L("3–5. Заполни форму подключения. Ниже пример для MCP CLVN Terminal. Название и описание можно изменить. Вместо Tunnel ID в примере используй ID, который создал твой мастер.","3–5. Use your own terminal ID, not the one shown in the example."))
                         .font(.system(size:12))
                         .foregroundStyle(Palette.muted)
                         .fixedSize(horizontal:false,vertical:true)
-                    chatgptHelpImage(
+                    setupExample(
                         "chatgpt-server-form",
-                        description:L("Форма добавления пользовательского MCP-сервера: название McpGo-Terminal, описание Терминал, подключение Туннель, Tunnel ID, без аутентификации и кнопка Создать в виде плагина","Example custom terminal server form")
+                        description:L("Форма добавления пользовательского MCP-сервера: название MCP CLVN Terminal, описание Терминал, подключение Туннель, Tunnel ID, без аутентификации и кнопка Создать в виде плагина","Example custom terminal server form")
                     )
                     Text(L("Для локальных серверов MCP CLVN с доступом через Secure MCP Tunnel выбери «Без аутентификации»: это означает отсутствие дополнительного OAuth на уровне самого MCP-сервера, а не публичный доступ к туннелю.","No authentication refers to the extra MCP OAuth layer only. Never expose a public server without protection."))
                         .font(.system(size:11))
@@ -2032,15 +2029,15 @@ struct OnboardingView: View {
 
             DisclosureGroup(isExpanded:$showChatGPTNextSteps) {
                 VStack(alignment:.leading,spacing:9) {
-                    Label(L("После «Создать в виде плагина» ChatGPT автоматически предложит подключить новый McpGo-Terminal.","After creating the plugin, confirm the connection."),
+                    Label(L("После «Создать в виде плагина» ChatGPT автоматически предложит подключить новый MCP CLVN Terminal.","After creating the plugin, confirm the connection."),
                           systemImage:"checkmark.circle")
-                    chatgptHelpImage(
+                    setupExample(
                         "chatgpt-connect-confirmation",
-                        description:L("Автоматическое окно подключения только что созданного плагина McpGo-Terminal с выделенной кнопкой «Подключить»","ChatGPT connection dialog")
+                        description:L("Автоматическое окно подключения только что созданного плагина MCP CLVN Terminal с выделенной кнопкой «Подключить»","ChatGPT connection dialog")
                     )
                     Label(L("Нажми «Подключить» в появившемся окне. Переходить в раздел «Личные» и искать там плагин не требуется.","Select Connect in the dialog."),
                           systemImage:"checkmark.shield")
-                    Label(L("Повтори создание и подключение для McpGo-Browser, выбрав второй Tunnel ID.","Repeat for Browser using the second tunnel ID."),
+                    Label(L("Повтори создание и подключение для MCP CLVN Browser, выбрав второй Tunnel ID.","Repeat for Browser using the second tunnel ID."),
                           systemImage:"arrow.2.circlepath")
                     Text(L("На шаге 7 проверь оба подключения реальными read-only вызовами инструментов.","Test both connections in step 7."))
                         .font(.system(size:11))
@@ -2062,8 +2059,8 @@ struct OnboardingView: View {
                 Text(L("Создай два отдельных подключения","Create two separate connections."))
                     .font(.system(size:13,weight:.semibold))
                     .foregroundStyle(Palette.ink)
-                chatgptTunnelRow(name:"McpGo Terminal", description:L("Терминал","Terminal"), tunnelID:model.terminalID)
-                chatgptTunnelRow(name:"McpGo Browser", description:"Chrome / Playwright", tunnelID:model.browserID)
+                chatgptTunnelRow(name:"MCP CLVN Terminal", description:L("Терминал","Terminal"), tunnelID:model.terminalID)
+                chatgptTunnelRow(name:"MCP CLVN Browser", description:"Chrome / Playwright", tunnelID:model.browserID)
             }
             .padding(13)
             .frame(maxWidth:.infinity,alignment:.leading)
@@ -2086,29 +2083,6 @@ struct OnboardingView: View {
                 .font(.system(size:12)).foregroundStyle(Palette.warning)
             Text(L("Вход в ChatGPT не является административной API-авторизацией. Cookies не извлекаются.","Signing in to ChatGPT does not grant organization admin permissions."))
                 .font(.system(size:11)).foregroundStyle(Palette.quiet)
-        }
-    }
-
-    private func chatgptHelpImage(_ name: String, description: String) -> some View {
-        let path = Bundle.main.resourceURL?
-            .appendingPathComponent("HelpImages")
-            .appendingPathComponent(name + ".png")
-        return Group {
-            if let path, let screenshot = NSImage(contentsOf:path) {
-                Image(nsImage:screenshot)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(maxWidth:620)
-                    .clipShape(RoundedRectangle(cornerRadius:9))
-                    .overlay(RoundedRectangle(cornerRadius:9)
-                        .stroke(Palette.stroke.opacity(0.7)))
-                    .accessibilityLabel(description)
-            } else {
-                Label(L("Изображение справки не найдено в приложении.","Help image missing"),
-                      systemImage:"photo.badge.exclamationmark")
-                    .font(.system(size:11))
-                    .foregroundStyle(Palette.warning)
-            }
         }
     }
 

@@ -71,7 +71,7 @@ if __name__=='__main__':
     parser.add_argument('--bundle',required=True,type=Path)
     args=parser.parse_args()
     target=args.bundle.resolve()
-    if 'McpGo Dev.app/Contents/Resources/RuntimeSeed' not in str(target):
-        raise SystemExit('Only an isolated McpGo Dev RuntimeSeed is permitted')
+    if 'MCP CLVN Dev.app/Contents/Resources/RuntimeSeed' not in str(target):
+        raise SystemExit('Only an isolated MCP CLVN Dev RuntimeSeed is permitted')
     version=sync_seed(ROOT/'playwright',target)
     print('[dev] Embedded pinned Playwright MCP '+version+' in Dev RuntimeSeed; live runtime not modified')

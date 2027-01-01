@@ -353,7 +353,7 @@ const server=http.createServer(async(req,res)=>{
   return reply(res,400,{error:String(e.message||e).slice(0,500)});
  }
 });
-server.listen(PORT,'127.0.0.1',()=>console.log('McpGo AutoSend Playwright Extension API on 127.0.0.1:'+PORT));
+server.listen(PORT,'127.0.0.1',()=>console.log('MCP CLVN AutoSend Playwright Extension API on 127.0.0.1:'+PORT));
 let schedulerTickRunning=false;
 async function schedulerTick(){
  if(schedulerTickRunning)return;

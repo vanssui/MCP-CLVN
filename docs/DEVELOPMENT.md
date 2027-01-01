@@ -1,8 +1,8 @@
-# McpGo — разработка, тесты и релиз
+# MCP CLVN — разработка, тесты и релиз
 
 ## Версии и границы
 
-Текущая видимая марка — McpGo, но `CFBundleIdentifier=local.mcphub.native`, `CFBundleExecutable=MCPHub`, `com.mcphub.*` и physical path `~/Desktop/mcphub` сохранены как стабильные идентификаторы. Не меняйте их поиском и заменой без миграции и обратного отката. Это самостоятельное macOS-приложение.
+Текущая видимая марка — MCP CLVN, но `CFBundleIdentifier=local.mcphub.native`, `CFBundleExecutable=MCPHub`, `com.mcphub.*` и physical path `~/Desktop/mcphub` сохранены как стабильные идентификаторы. Не меняйте их поиском и заменой без миграции и обратного отката. Это самостоятельное macOS-приложение.
 
 ## Сборка SwiftUI
 
@@ -14,12 +14,12 @@ xcrun swiftc -parse-as-library -sdk "$(xcrun --show-sdk-path)" \
   InteractiveButtonStyle.swift SkillsView.swift ScheduledMessages.swift
 ```
 
-Исполняемый файл скомпилирован под Apple Silicon macOS 14+, требует совместимый SDK. Скрипт сборки должен сначала компилировать исходники, затем копировать `native/MCPHub` в `McpGo.app/Contents/MacOS/MCPHub`, синхронизировать 4 навыка в `Contents/Resources/skills`, подписать bundle, после проверить подпись. Подписанные ресурсы нельзя менять после codesign.
+Исполняемый файл скомпилирован под Apple Silicon macOS 14+, требует совместимый SDK. Скрипт сборки должен сначала компилировать исходники, затем копировать `native/MCPHub` в `MCP CLVN.app/Contents/MacOS/MCPHub`, синхронизировать 4 навыка в `Contents/Resources/skills`, подписать bundle, после проверить подпись. Подписанные ресурсы нельзя менять после codesign.
 
 ```bash
-codesign --force --deep --sign - "<INSTALL_ROOT>/McpGo.app"
-codesign --verify --strict "<INSTALL_ROOT>/McpGo.app"
-plutil -lint "<INSTALL_ROOT>/McpGo.app/Contents/Info.plist"
+codesign --force --deep --sign - "<INSTALL_ROOT>/MCP CLVN.app"
+codesign --verify --strict "<INSTALL_ROOT>/MCP CLVN.app"
+plutil -lint "<INSTALL_ROOT>/MCP CLVN.app/Contents/Info.plist"
 ```
 
 Сначала закрывайте приложение перед обновлением исполняемого файла. После обновления перезапустите UI; работающие серверы/туннели без отдельной необходимости не прерывайте.
@@ -67,13 +67,13 @@ node --check restricted-proxy.mjs
     cd <INSTALL_ROOT>
     ./scripts/dev_preview_macos.sh --launch
 
-Первый запуск копирует подписанный McpGo.app из /Applications в отдельный
-release/dev/McpGo Dev.app (APFS copy-on-write), меняет Bundle ID на
+Первый запуск копирует подписанный MCP CLVN.app из /Applications в отдельный
+release/dev/MCP CLVN Dev.app (APFS copy-on-write), меняет Bundle ID на
 local.mcphub.native.dev, компилирует SwiftUI в debug-режиме и подписывает
 только эту локальную копию ad-hoc. Последующие запуски обновляют только
 исполняемый файл и подпись, не копируя runtime заново.
 
-Dev-версия помечена DEV PREVIEW, чтобы не путать её с обычным McpGo.
+Dev-версия помечена DEV PREVIEW, чтобы не путать её с обычным MCP CLVN.
 Скрипт корректно закрывает только предыдущую Dev-версию при пересборке;
 приложение в /Applications, рабочие LaunchAgents, Keychain и пользовательские
 данные не меняются.

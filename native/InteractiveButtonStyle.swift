@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Shared tactile feedback for every native McpGo action.
+/// Shared tactile feedback for every native MCP CLVN action.
 /// Purely visual: does not change click handling or MCP/service state.
 struct HubInteractiveButtonStyle: ButtonStyle {
     enum Treatment {

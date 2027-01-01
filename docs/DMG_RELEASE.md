@@ -1,14 +1,14 @@
-# McpGo — выпуск DMG для macOS (вне Mac App Store)
+# MCP CLVN — выпуск DMG для macOS (вне Mac App Store)
 
 ## Статус
 
-DMG собирается из отслеживаемых исходников `native/` и других whitelisted файлов в отдельном `release/` и **не модифицирует** рабочее `McpGo.app` на компьютере разработчика и не трогает установленные пользовательские LaunchAgents.
+DMG собирается из отслеживаемых исходников `native/` и других whitelisted файлов в отдельном `release/` и **не модифицирует** рабочее `MCP CLVN.app` на компьютере разработчика и не трогает установленные пользовательские LaunchAgents.
 
 Незаверенный файл с суффиксом `UNSIGNED-TEST-ONLY` — **только локальный тестовый артефакт**, не раздавать посетителям сайта. Для обычного открытия на чужом Mac нужно подписать приложение **Developer ID Application**, включить hardened runtime, пройти **notarytool** и прикрепить ticket к DMG.
 
 ## Что включено
 
-- Нативная SwiftUI `McpGo.app` (Apple Silicon, macOS 14+).
+- Нативная SwiftUI `MCP CLVN.app` (Apple Silicon, macOS 14+).
 - Встроенный установочный runtime в `Contents/Resources/RuntimeSeed`: Node.js 20.20.2 (официальный архив Node.js), Python 3.12.16 (python-build-standalone), tunnel-client v0.0.17 (официальный архив OpenAI) и `@playwright/mcp` (зависимости из lockfile).
 - Выбранные по белому списку исходные runtime-файлы, служебные plist и четыре навыка.
 - Лицензии Node.js, tunnel-client и его компонентов.
@@ -20,7 +20,7 @@ DMG собирается из отслеживаемых исходников `n
 ## Сборка на Mac
 
 ```bash
-cd <path-to-McpGo>
+cd <path-to-MCP CLVN>
 python3 scripts/build_release_dmg.py
 ```
 
@@ -32,13 +32,13 @@ python3 scripts/build_release_dmg.py
 
 1. В Apple Developer **Certificates, Identifiers & Profiles** получить сертификат **Developer ID Application**. Это сертификат распространения **вне App Store**; обычный `Apple Development` не годится. Сертификат нужно установить в Keychain вместе с приватным ключом.
 2. Проверить `security find-identity -v -p codesigning`: должна присутствовать строка типа `Developer ID Application: ...`. Не копировать приватные ключи и пароли в репозиторий.
-3. Создать в Keychain профиль `notarytool` для Apple, например `McpGoNotary`, используя доступные у владельца Apple Developer credentials. `xcrun notarytool store-credentials McpGoNotary ...` предоставляет интерактивные варианты. Не сохранять API-key или пароль в исходниках.
+3. Создать в Keychain профиль `notarytool` для Apple, например `CLVNNotary`, используя доступные у владельца Apple Developer credentials. `xcrun notarytool store-credentials CLVNNotary ...` предоставляет интерактивные варианты. Не сохранять API-key или пароль в исходниках.
 4. Выпустить релиз:
 
 ```bash
 python3 scripts/build_release_dmg.py \
   --developer-id 'Developer ID Application: YOUR NAME (TEAMID)' \
-  --notary-profile McpGoNotary
+  --notary-profile CLVNNotary
 ```
 
 Скрипт подписывает встроенные исполняемые файлы, затем приложение, загружает DMG в Apple Notary Service, требует успешный результат, выполняет `stapler staple` и `stapler validate`. Только после этого создаётся DMG без пометки TEST/NOT-NOTARIZED.
@@ -49,9 +49,9 @@ python3 scripts/build_release_dmg.py \
 
 ## Пользовательская установка после нотарификации
 
-1. Скачать `McpGo-2.0.0-macos-arm64.dmg` с GitHub Releases или сайта McpGo.
-2. Открыть DMG и перетащить `McpGo.app` на ярлык `Applications`.
-3. Открыть McpGo из «Программы» и пройти мастер первого подключения.
+1. Скачать `MCP CLVN-2.0.0-macos-arm64.dmg` с GitHub Releases или сайта MCP CLVN.
+2. Открыть DMG и перетащить `MCP CLVN.app` на ярлык `Applications`.
+3. Открыть MCP CLVN из «Программы» и пройти мастер первого подключения.
 4. Разрешить первоначальную настройку локальных служб, подключить OpenAI Secure MCP Tunnels и ChatGPT, проверить безопасные тестовые MCP-вызовы.
 
 Приложение не должно требовать `git clone`, Node.js, Python или Homebrew. Google Chrome требуется отдельно, если нужна работа Playwright с личными вкладками.

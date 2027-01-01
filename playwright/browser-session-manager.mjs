@@ -1,12 +1,12 @@
 /**
- * McpGo's side-effect-free browser session state and on-demand reconnection
+ * MCP CLVN's side-effect-free browser session state and on-demand reconnection
  * policy. This module NEVER connects to Chrome during a status/health check.
  *
  * An MCP initialize/tools/list proves server readiness, not browser readiness.
  * A real browser tool result is the only evidence of an attached Chrome.
  * No URLs, titles, tokens, client identifiers, or tab contents are recorded.
  */
-export const SHARED_CLIENT = 'MCPGO';
+export const SHARED_CLIENT = 'MCP CLVN';
 
 const BROWSER_LOST = /extension (?:did not connect|disconnected|connection|not found)|browser (?:has been )?closed|browser is not connected|chrome (?:connection|extension) (?:closed|disconnected|timed out)|failed to connect to (?:browser|chrome)|target page, context or browser has been closed/i;
 

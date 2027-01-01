@@ -25,7 +25,7 @@ export function diagnosePreview(page){
  if(p.pageReady!=='complete')return result('PAGE_NOT_READY','Страница разговора ещё загружается.');
  if(p.editorCount!==1)return result('EDITOR_NOT_READY','Поле ввода не обнаружено однозначно.');
  if(String(p.editorText||'').trim())return result('USER_DRAFT_PRESENT',
-  'В поле ввода уже есть текст; McpGo не будет его перезаписывать.');
+  'В поле ввода уже есть текст; MCP CLVN не будет его перезаписывать.');
  if(p.connectionInterrupted)return result('CONNECTION_INTERRUPTED',
   'Разговор сообщает об обрыве соединения.');
  if(streamBusy(p)||p.stop||p.busyText)return result('GENERATION_ACTIVE_OR_UNCERTAIN',

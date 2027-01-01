@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Build an isolated arm64 macOS McpGo DMG from the working source tree.
+"""Build an isolated arm64 macOS MCP CLVN DMG from the working source tree.
 
 Safety:
-- Does not modify the developer's checked-in McpGo.app or LaunchAgents.
+- Does not modify the developer's checked-in MCP CLVN.app or LaunchAgents.
 - Includes only whitelisted source/runtime files; excludes caches, logs and state.
 - Requires official archive checksums; never bundles API keys or local config.
 - With no Developer ID Application certificate, emits an explicitly TEST-ONLY DMG.
@@ -102,7 +102,7 @@ def download(url: str, target: Path, expected_sha: str) -> None:
 
 
 def fetch_text(url: str) -> str:
-    req = urllib.request.Request(url, headers={"User-Agent": "McpGo-Packager/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "CLVN-Packager/1.0"})
     try:
         with urllib.request.urlopen(req, timeout=30) as response:
             return response.read().decode("utf-8")
@@ -234,7 +234,7 @@ def unpack_binaries(node: Path, python: Path, tunnel: Path, dest: Path) -> None:
 
 def stage_app(runtime: Path, destination: Path, version: str = "2.0.0") -> None:
     # Build the application bundle entirely from tracked source assets.
-    # Never copy the developer's locally installed/signed McpGo.app: its
+    # Never copy the developer's locally installed/signed MCP CLVN.app: its
     # signature, embedded resources or private state may be machine-specific.
     contents = destination / "Contents"
     resources = contents / "Resources"
@@ -249,16 +249,6 @@ def stage_app(runtime: Path, destination: Path, version: str = "2.0.0") -> None:
         if not asset.is_file() or asset.is_symlink():
             raise RuntimeError("Missing/unsafe app source asset: " + str(asset))
         shutil.copy2(asset, dest)
-
-    help_images = resources / "HelpImages"
-    help_images.mkdir(parents=True, exist_ok=True)
-    for name in ("admin-key-list.png", "admin-key-dialog.png",
-                 "chatgpt-plugin-menu.png", "chatgpt-server-form.png",
-                 "chatgpt-connect-confirmation.png"):
-        src = PROJECT / "assets/onboarding" / name
-        if not src.is_file() or src.is_symlink():
-            raise RuntimeError("Missing/unsafe onboarding help image: " + str(src))
-        shutil.copy2(src, help_images / name)
 
     for notice in ("LICENSE","THIRD_PARTY_NOTICES.md"):
         shutil.copy2(PROJECT / notice, resources / notice)
@@ -369,7 +359,7 @@ def make_dmg(app: Path, version: str, identity: str | None,
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", default="1.2.2", help="App version (for example 2.0.1)")
+    parser.add_argument("--version", default="1.2.3", help="App version (for example 2.0.1)")
     parser.add_argument("--developer-id", help="Valid Developer ID Application identity")
     parser.add_argument("--notary-profile", help="Existing notarytool Keychain profile for Apple")
     args = parser.parse_args()
@@ -391,7 +381,7 @@ def main() -> None:
     copy_sources(runtime)
     unpack_binaries(NODE, PYTHON, TUNNEL, runtime)
     (runtime / "release-manifest.json").write_text(
-        json.dumps({"version": "2.1.3.1", "platform": "macos-arm64",
+        json.dumps({"version": "2.1.3.3", "platform": "macos-arm64",
                     "bundled": ["node", "python", "tunnel-client", "playwright"]},
                    indent=2) + "\n")
     app = BUILD / "MCP CLVN.app"
