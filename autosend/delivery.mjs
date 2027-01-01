@@ -35,7 +35,7 @@ export const pageInspection=`() => {
  // only in-memory counters and timestamps. No text or screenshots are logged.
  let observation=null;
  if(typeof window!=='undefined' && typeof MutationObserver!=='undefined' && conversation){
-  const prior=window.__mcpgoAutoSendObserver;
+  const prior=window.__clvnAutoSendObserver;
   if(prior?.root!==conversation){
    try{prior?.observer?.disconnect()}catch{}
    const record={root:conversation,revision:0,lastChangedAt:Date.now(),
@@ -66,9 +66,9 @@ export const pageInspection=`() => {
    });
    obs.observe(conversation,{subtree:true,childList:true,characterData:true});
    record.observer=obs;
-   window.__mcpgoAutoSendObserver=record;
+   window.__clvnAutoSendObserver=record;
   }
-  observation=window.__mcpgoAutoSendObserver;
+  observation=window.__clvnAutoSendObserver;
  }
  const prompt=[...document.querySelectorAll('#prompt-textarea,[contenteditable="true"][role="textbox"]')].filter(vis);
  const editor=prompt.length===1?prompt[0]:null;

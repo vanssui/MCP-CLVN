@@ -207,7 +207,7 @@ class SetupEngineTests(unittest.TestCase):
             if method=="notifications/initialized":
                 return FakeResponse({})
             return FakeResponse({"jsonrpc":"2.0","id":packet["id"],
-                                 "result": {"resultType":"complete", **(results[method] if method!="tools/call" or packet.get("params",{}).get("name")!="mcpgo_workspace" else {"structuredContent":{"workspace_id":"ws_ABCDEFGHIJKLMNOPQRSTUVWXYZ123456"}})}})
+                                 "result": {"resultType":"complete", **(results[method] if method!="tools/call" or packet.get("params",{}).get("name")!="clvn_workspace" else {"structuredContent":{"workspace_id":"ws_ABCDEFGHIJKLMNOPQRSTUVWXYZ123456"}})}})
         with patch("urllib.request.urlopen",side_effect=respond):
             self.assertTrue(SetupEngine.probe_tools(
                 "http://127.0.0.1:8940/mcp",{"browser_tabs"},verify_browser=True))
@@ -279,7 +279,7 @@ class SetupEngineTests(unittest.TestCase):
                     "tools/list": {"tools": [{"name": "browser_tabs"}]},
                     "tools/call": {"content": [{"type": "text", "text": "### Result\nTabs"}]},
                 }.get(method)
-                payload = {"jsonrpc": "2.0", "id": packet["id"], "result": {"resultType": "complete", **(result if method!="tools/call" or packet.get("params",{}).get("name")!="mcpgo_workspace" else {"structuredContent":{"workspace_id":"ws_ABCDEFGHIJKLMNOPQRSTUVWXYZ123456"}})}}
+                payload = {"jsonrpc": "2.0", "id": packet["id"], "result": {"resultType": "complete", **(result if method!="tools/call" or packet.get("params",{}).get("name")!="clvn_workspace" else {"structuredContent":{"workspace_id":"ws_ABCDEFGHIJKLMNOPQRSTUVWXYZ123456"}})}}
                 self.wfile.write(("event: message\ndata: " + json.dumps(payload) + "\n\n").encode())
         from http.server import HTTPServer
         server = HTTPServer(("127.0.0.1", 0), Handler)

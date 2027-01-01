@@ -1,6 +1,6 @@
 /**
  * Cooperative, per-tab leases within one shared Playwright context.
- * A lease protects against accidental interference between McpGo clients,
+ * A lease protects against accidental interference between CLVN clients,
  * not malicious impersonation (agent ID is supplied by the local client).
  * No titles, cookies, URLs, screenshots, or credentials are stored.
  */

@@ -6,7 +6,7 @@ const crypto=require('node:crypto');
 const MAX=64000;
 function roots(){
  let configured=[];
- try{configured=JSON.parse(process.env.MCPGO_FILES_ROOTS||'[]')}catch{}
+ try{configured=JSON.parse(process.env.CLVN_FILES_ROOTS||'[]')}catch{}
  return [os.homedir(),...configured].filter(x=>typeof x==='string'&&path.isAbsolute(x));
 }
 function inside(candidate,root){

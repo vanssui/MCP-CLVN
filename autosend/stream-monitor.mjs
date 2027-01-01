@@ -8,11 +8,11 @@ export async function probeStreamInPage(){
  if(!conversationId)return {streamStatus:'UNKNOWN',streamReason:'NO_CONVERSATION'};
  // Test harnesses and unsupported embedded pages retain conservative DOM logic.
  if(typeof window==='undefined'||typeof window.fetch!=='function')return {};
- let mon=window.__mcpgoAutoSendStream;
+ let mon=window.__clvnAutoSendStream;
  if(!mon){
   mon={active:false,phase:'unseen',sequence:0,lastEventAt:null,lastStartAt:null,
    lastFinishedAt:null,lastDisconnectAt:null,streamsSeen:0};
-  window.__mcpgoAutoSendStream=mon;
+  window.__clvnAutoSendStream=mon;
  }
  if(!mon.hook||window.fetch!==mon.hook){
   const original=window.fetch;

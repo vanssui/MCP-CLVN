@@ -8,16 +8,16 @@ const crypto = require('node:crypto');
 const jobs = require('./job_runtime.js');
 const platform=require('./platform.js');
 const interactive=require('./interactive_runtime.cjs');
-const files=process.env.MCPGO_ENABLE_FILES==='1'?require('./files_tools.cjs'):null;
+const files=process.env.CLVN_ENABLE_FILES==='1'?require('./files_tools.cjs'):null;
 const MCP_VERSION=require('./mcp-version.json').version;
 const modernProtocol=import('../playwright/mcp-modern-protocol.mjs');
 const SERVER_INFO={name:'MCP CLVN Terminal MCP',version:MCP_VERSION};
 // Actual existing ChatGPT Terminal plugin still uses the 2025 envelope. Keep
 // transitional compatibility until it negotiates 2026. Strict mode is opt-in.
-const LEGACY_COMPAT=process.env.MCPGO_DISABLE_LEGACY!=='1';
+const LEGACY_COMPAT=process.env.CLVN_DISABLE_LEGACY!=='1';
 // Keep the MCP response short while the detached job continues running.
 // Production defaults to 12 seconds; isolated tests can use a shorter wait.
-const SYNC_WAIT_MS=Number(process.env.MCPGO_TERMINAL_SYNC_WAIT_MS??12000);
+const SYNC_WAIT_MS=Number(process.env.CLVN_TERMINAL_SYNC_WAIT_MS??12000);
 if(!Number.isInteger(SYNC_WAIT_MS)||SYNC_WAIT_MS<100||SYNC_WAIT_MS>15000)
   throw Error('INVALID_TERMINAL_SYNC_WAIT_MS');
 const DEFAULT_JOB_TIMEOUT_MS=20*60*1000;
@@ -26,9 +26,9 @@ const MAX_JOB_TIMEOUT_MS=4*60*60*1000;
 const observedWireCalls={modern:0,legacy:0};
 
 const DIR = __dirname;
-const CONFIG = process.env.MCPGO_ONESHOT_CONFIG || path.join(platform.dataRoot(),'terminal','stateless-config.json');
+const CONFIG = process.env.CLVN_ONESHOT_CONFIG || path.join(platform.dataRoot(),'terminal','stateless-config.json');
 fs.mkdirSync(path.dirname(CONFIG),{recursive:true,mode:0o700});
-const PORT = Number(process.env.MCPGO_ONESHOT_PORT || 12848);
+const PORT = Number(process.env.CLVN_ONESHOT_PORT || 12848);
 if(!Number.isInteger(PORT)||PORT<1024||PORT>65535)throw Error('INVALID_ONESHOT_PORT');
 
 if (!fs.existsSync(CONFIG)) {
@@ -44,14 +44,14 @@ if (!/^exec\/[a-f0-9]{64}$/.test(config.mcpPath)) {
 
 const tool = {
   name: 'terminal_exec',
-  description: 'Run a Windows PowerShell or macOS zsh command as a durable job. Wait up to 12 seconds for a quick result; if still running, return promoted_to_job=true and job_id without cancelling. Use job_status/job_result/job_logs to retrieve completion. Never treat a pending result as PASS or repeat an uncertain command. Default job runtime is 20 minutes (maximum 4 hours; timeout_ms is the command runtime, NOT MCP wait time). On connection loss call mcpgo_recover. Optional request_id deduplicates and resource_key locks conflicting resources.',
+  description: 'Run a Windows PowerShell or macOS zsh command as a durable job. Wait up to 12 seconds for a quick result; if still running, return promoted_to_job=true and job_id without cancelling. Use job_status/job_result/job_logs to retrieve completion. Never treat a pending result as PASS or repeat an uncertain command. Default job runtime is 20 minutes (maximum 4 hours; timeout_ms is the command runtime, NOT MCP wait time). On connection loss call clvn_recover. Optional request_id deduplicates and resource_key locks conflicting resources.',
   inputSchema: {
     type: 'object',
     properties: {
       command: { type: 'string' },
       cwd: { type: 'string' },
-      request_id: {type:'string',minLength:8,maxLength:128,description:'Optional client idempotency token. If omitted, the generated job_id can still be recovered by mcpgo_recover after disconnect.'},
-      resource_key: {type:'string',description:'Optional exclusive lock for a known conflicting operation, e.g. deploy:gafus-prod, release:mcpgo, git:repo-main. Unrelated operations always execute in parallel.'},
+      request_id: {type:'string',minLength:8,maxLength:128,description:'Optional client idempotency token. If omitted, the generated job_id can still be recovered by clvn_recover after disconnect.'},
+      resource_key: {type:'string',description:'Optional exclusive lock for a known conflicting operation, e.g. deploy:gafus-prod, release:clvn, git:repo-main. Unrelated operations always execute in parallel.'},
       timeout_ms: {
         type: 'integer',
         minimum: 1000,
@@ -106,7 +106,7 @@ async function execute(args) {
       result_ready:result.result_ready===true,
       note:result.result_ready?'Durable result confirmed.':
         promoted_to_job
-          ? 'PROMOTED TO BACKGROUND JOB (not PASS). Command was NOT cancelled. Check job_status/job_result/job_logs with this job_id; on lost response call mcpgo_recover. NEVER re-execute an uncertain command.'
+          ? 'PROMOTED TO BACKGROUND JOB (not PASS). Command was NOT cancelled. Check job_status/job_result/job_logs with this job_id; on lost response call clvn_recover. NEVER re-execute an uncertain command.'
           : 'JOB STATE UNCERTAIN (not PASS). Inspect job_status/logs and effects; never retry blindly.'
     };
   } finally {active--}
@@ -174,16 +174,17 @@ const server = http.createServer(async (req, res) => {
       if(problem)return respond(res,400,{jsonrpc:'2.0',id:id??null,
         error:{code:problem.code,message:problem.message}});
     }
+    if(method==='tools/call' && params?.name==='mcpgo_recover') params.name='clvn_recover';
     if(method==='server/discover'&&modernEnvelope){
       return respond(res,200,{jsonrpc:'2.0',id,
         result:modern.discoverResult({serverInfo:SERVER_INFO,instructions:
-          'terminal_exec returns in up to 12 seconds, promoting still-running commands to durable jobs. Pending is NOT completion. Poll job_status and fetch job_result; on lost response call mcpgo_recover. Never replay uncertain operations.'})});
+          'terminal_exec returns in up to 12 seconds, promoting still-running commands to durable jobs. Pending is NOT completion. Poll job_status and fetch job_result; on lost response call clvn_recover. Never replay uncertain operations.'})});
     }
 
     let result;
     if (!modernEnvelope&&method==='initialize') {
       result={protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:SERVER_INFO,
-        instructions:'terminal_exec promotes calls longer than 12 seconds to durable jobs; poll job_status and job_result. On lost response call mcpgo_recover; never automatically replay an uncertain command.'};
+        instructions:'terminal_exec promotes calls longer than 12 seconds to durable jobs; poll job_status and job_result. On lost response call clvn_recover; never automatically replay an uncertain command.'};
     } else if(!modernEnvelope&&method==='notifications/initialized'){
       res.writeHead(202);return res.end();
     } else if(!modernEnvelope&&method==='ping'){
@@ -217,7 +218,7 @@ const server = http.createServer(async (req, res) => {
         };
       }
     } else if (method === 'tools/call' &&
-               ['job_start', 'job_status', 'job_logs', 'job_recent','job_cancel','job_result','job_watch','job_output','mcpgo_recover','resource_lock_status'].includes(params?.name)) {
+               ['job_start', 'job_status', 'job_logs', 'job_recent','job_cancel','job_result','job_watch','job_output','clvn_recover','resource_lock_status'].includes(params?.name)) {
       try {
         const args = params.arguments || {};
         const value = params.name === 'job_start' ? jobs.startJob(args)
@@ -227,7 +228,7 @@ const server = http.createServer(async (req, res) => {
                     : params.name === 'job_result' ? jobs.result(args)
                     : params.name === 'job_watch' ? await jobs.watch(args)
                     : params.name === 'job_output' ? jobs.output(args)
-                    : params.name === 'mcpgo_recover' ? jobs.recover(args)
+                    : params.name === 'clvn_recover' ? jobs.recover(args)
                     : params.name === 'resource_lock_status' ? jobs.lockStatus(args)
                     : jobs.logs(args);
         result = { content: [{ type: 'text', text: JSON.stringify(value) }] };

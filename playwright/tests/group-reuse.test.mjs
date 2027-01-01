@@ -17,11 +17,11 @@ test('upstream group lifecycle unmodified, shared proxy is connection owner',()=
  assert.ok(proxy.includes('clientInfo:{name:SHARED_CLIENT'));
  assert.equal(SHARED_CLIENT,'MCP CLVN');
  assert.ok(proxy.includes("req.method!=='POST' && !LEGACY_COMPAT"));
- assert.ok(proxy.includes('MCPGO_DISABLE_LEGACY'));
+ assert.ok(proxy.includes('CLVN_DISABLE_LEGACY'));
  assert.ok(proxy.includes('Do not tear down the shared browser session on client disconnect'));
 });
 test('official shared-browser-context keeps extension group common to MCP clients',()=>{
- const cfg=browserConfig({env:{MCPGO_BROWSER_MODE:'extension',PLAYWRIGHT_MCP_EXTENSION_TOKEN:'abcdefghijklmnopqrstuvwxyz012345'},settingsDir:'/nonexistent'});
+ const cfg=browserConfig({env:{CLVN_BROWSER_MODE:'extension',PLAYWRIGHT_MCP_EXTENSION_TOKEN:'abcdefghijklmnopqrstuvwxyz012345'},settingsDir:'/nonexistent'});
  assert.ok(cfg.args.includes('--shared-browser-context'));
  assert.ok(cfg.args.includes('--background'));
  assert.ok(!cfg.args.includes('--no-tab-group'));

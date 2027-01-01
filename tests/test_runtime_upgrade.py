@@ -1,4 +1,4 @@
-"""Release upgrades must never discard a configured McpGo installation."""
+"""Release upgrades must never discard a configured CLVN installation."""
 import importlib.util
 import json
 from pathlib import Path
@@ -24,7 +24,7 @@ def make_release(target: Path, version: str, source: str = "old"):
 
 class UpgradeTest(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory(prefix="mcpgo-upgrade-")
+        self.tmp = tempfile.TemporaryDirectory(prefix="clvn-upgrade-")
         self.addCleanup(self.tmp.cleanup)
         self.base = Path(self.tmp.name)
         self.support = self.base / "McpGo"

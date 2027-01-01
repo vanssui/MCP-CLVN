@@ -1,4 +1,4 @@
-"""Source/integration safety gates for the first-run McpGo wizard."""
+"""Source/integration safety gates for the first-run CLVN wizard."""
 import importlib.util
 from pathlib import Path
 import plistlib

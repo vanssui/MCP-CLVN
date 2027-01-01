@@ -188,7 +188,7 @@ def unpack_binaries(node: Path, python: Path, tunnel: Path, dest: Path) -> None:
             if remainder and (remainder.startswith("/") or ".." in Path(remainder).parts):
                 raise RuntimeError("Unsafe Node archive path")
         # tarfile filter supported in Python 3.9? use extraction into trusted temp directory after hash verified
-        with tempfile.TemporaryDirectory(prefix="mcpgo-node-") as tmp:
+        with tempfile.TemporaryDirectory(prefix="clvn-node-") as tmp:
             archive.extractall(tmp)
             unpacked = Path(tmp) / prefix.strip("/")
             for part in ("bin", "include", "lib", "share", "LICENSE"):
@@ -200,7 +200,7 @@ def unpack_binaries(node: Path, python: Path, tunnel: Path, dest: Path) -> None:
         names = archive.getnames()
         if not names or not all(n == "python" or n.startswith("python/") for n in names):
             raise RuntimeError("Unexpected Python archive layout")
-        with tempfile.TemporaryDirectory(prefix="mcpgo-python-") as tmp:
+        with tempfile.TemporaryDirectory(prefix="clvn-python-") as tmp:
             archive.extractall(tmp)
             installation = Path(tmp) / "python"
             if not (installation / "bin/python3").exists():
@@ -339,7 +339,7 @@ def make_dmg(app: Path, version: str, identity: str | None,
     outfile = DIST / f"MCP-CLVN-{version}-macos-arm64{suffix}.dmg"
     if outfile.exists():
         outfile.unlink()
-    with tempfile.TemporaryDirectory(prefix="mcpgo-dmg-") as temp:
+    with tempfile.TemporaryDirectory(prefix="clvn-dmg-") as temp:
         volume = Path(temp) / "MCP CLVN"
         volume.mkdir()
         shutil.copytree(app, volume / "MCP CLVN.app", symlinks=True)

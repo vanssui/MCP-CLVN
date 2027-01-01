@@ -38,7 +38,7 @@ backend.on('request',async(req,res)=>{
 async function listen(server){server.listen(0,'127.0.0.1');await new Promise(resolve=>server.once('listening',resolve));return server.address().port;}
 const backPort=await listen(backend);
 const reserved=http.createServer();const proxyPort=await listen(reserved);await new Promise(r=>reserved.close(r));
-const proxy=spawn(process.execPath,[proxyFile,'shared'],{env:{...process.env,NODE_ENV:'test',MCPGO_LEGACY_TEST_ONLY:'1',MCPGO_PROXY_PORT:String(proxyPort),MCPGO_BACKEND_PORT:String(backPort)},stdio:['ignore','pipe','pipe']});
+const proxy=spawn(process.execPath,[proxyFile,'shared'],{env:{...process.env,NODE_ENV:'test',CLVN_LEGACY_TEST_ONLY:'1',CLVN_PROXY_PORT:String(proxyPort),CLVN_BACKEND_PORT:String(backPort)},stdio:['ignore','pipe','pipe']});
 let err='';
 proxy.stderr.on('data',b=>err+=b.toString());
 async function waitReady(){
@@ -55,7 +55,7 @@ let id=1;
 async function post(method,params,agent){
  const body={jsonrpc:'2.0',method};if(method!=='notifications/initialized')body.id=id++;if(params)body.params=params;
  const headers={'content-type':'application/json',accept:'application/json, text/event-stream'};
- if(agent)headers['x-mcpgo-agent-id']=agent;
+ if(agent)headers['x-clvn-agent-id']=agent;
  const result=await fetch('http://127.0.0.1:'+proxyPort+'/mcp',{method:'POST',headers,body:JSON.stringify(body)});
  const text=await result.text();
  return {status:result.status,session:result.headers.get('mcp-session-id'),text};
@@ -66,7 +66,7 @@ test('fresh initialize, initialized notification and filtered list',async()=>{
  assert.equal((await post('notifications/initialized')).status,202);
  const list=await post('tools/list');assert.equal(list.status,200);
  assert.match(list.text,/browser_tabs/);assert.doesNotMatch(list.text,/browser_run_code_unsafe/);
- assert.match(list.text,/mcpgo_browser_status/);
+ assert.match(list.text,/clvn_browser_status/);
  assert.deepEqual(upstreamNames,['MCP CLVN']);
 });
 test('dead shared session is reinitialized for the next new client',async()=>{
@@ -104,7 +104,7 @@ test('read-only session status never connects Chrome and subsequent reconnection
  assert.equal(status.mcp,'ready');
  assert.ok(['unknown','connected'].includes(status.browser));
  assert.equal(toolCalls,before);
- const tool=await post('tools/call',{name:'mcpgo_browser_status',arguments:{}});
+ const tool=await post('tools/call',{name:'clvn_browser_status',arguments:{}});
  assert.equal(tool.status,200);
  assert.equal(toolCalls,before);
  assert.ok(upstreamNames.every(name=>name==='MCP CLVN'));
@@ -112,8 +112,8 @@ test('read-only session status never connects Chrome and subsequent reconnection
 
 test('tab lease prevents multiple agents and legacy clients from acting on owned tabs',async()=>{
  const agentA='agent-A',agentB='agent-B';
- const claim=()=>({name:'mcpgo_tab_lease',arguments:{action:'claim',index:0}});
- const release=()=>({name:'mcpgo_tab_lease',arguments:{action:'release',index:0}});
+ const claim=()=>({name:'clvn_tab_lease',arguments:{action:'claim',index:0}});
+ const release=()=>({name:'clvn_tab_lease',arguments:{action:'release',index:0}});
  const a=await post('tools/call',claim(),agentA);
  assert.equal(a.status,200,a.text);
  const b=await post('tools/call',claim(),agentB);

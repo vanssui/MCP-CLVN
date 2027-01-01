@@ -10,7 +10,7 @@ function dataRoot(platform=process.platform, env=process.env, home=os.homedir())
   return path.join(home,'Library','Application Support','McpGo');
 }
 function jobRoot(platform=process.platform, env=process.env, home=os.homedir()) {
-  if(env.MCPGO_JOB_ROOT) return env.MCPGO_JOB_ROOT;
+  if(env.CLVN_JOB_ROOT) return env.CLVN_JOB_ROOT;
   if(isWindows(platform)) return path.win32.join(dataRoot(platform,env,home),'OneShotJobs');
   return path.join(home,'Library','Application Support','ChatTerminalHub','OneShotJobs');
 }

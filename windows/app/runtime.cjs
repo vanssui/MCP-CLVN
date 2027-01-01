@@ -92,8 +92,8 @@ class Runtime {
   async plan(name){
     const p=this.paths;
     if(name==='terminal')return this.node(p.terminal,[],{
-      MCPGO_ONESHOT_CONFIG:p.config,MCPGO_JOB_ROOT:path.join(this.userData,'OneShotJobs'),
-      MCPGO_TERMINAL_CONFIG:path.join(this.userData,'terminal','config.json'),MCPGO_NODE_PTY_MODULE:p.ptyModule,MCPGO_ENABLE_FILES:'1'});
+      CLVN_ONESHOT_CONFIG:p.config,CLVN_JOB_ROOT:path.join(this.userData,'OneShotJobs'),
+      CLVN_TERMINAL_CONFIG:path.join(this.userData,'terminal','config.json'),CLVN_NODE_PTY_MODULE:p.ptyModule,CLVN_ENABLE_FILES:'1'});
     if(name==='autosend')return this.node(p.autosend,[],{
       MCPHUB_AUTOSEND_STATE:path.join(this.userData,'AutoSend','tasks.json')});
     if(name==='messaging')return {file:p.python,args:[p.messaging,'serve'],cwd:path.dirname(p.messaging),
@@ -123,7 +123,7 @@ class Runtime {
         PLAYWRIGHT_MCP_EXTENSION_TOKEN:extension.token,
         PLAYWRIGHT_MCP_PING_TIMEOUT_MS:process.env.PLAYWRIGHT_MCP_PING_TIMEOUT_MS??'0'});
     }
-    if(name==='proxy')return this.node(p.proxy,['shared'],{MCPGO_ACTION_ROOT:path.join(this.userData,'BrowserActions')});
+    if(name==='proxy')return this.node(p.proxy,['shared'],{CLVN_ACTION_ROOT:path.join(this.userData,'BrowserActions')});
     if(name==='terminalTunnel'||name==='browserTunnel'){
       const target=name==='terminalTunnel'?'terminal':'browser';
       const cred=await this.credentials(target);

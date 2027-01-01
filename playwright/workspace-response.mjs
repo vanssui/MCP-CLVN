@@ -5,10 +5,10 @@
  */
 import {validWorkspaceId} from './browser-workspace.mjs';
 const intro=id=>`### MCP CLVN browser workspace\nworkspace_id: ${id}\nREQUIRED: pass this SAME workspace_id in EVERY subsequent browser call (including snapshots); never reuse another agent workspace_id.`;
-export const workspaceParameter={type:'string',description:'REQUIRED for every browser action: use the private workspace_id obtained from mcpgo_workspace or your last browser tool result. Do not copy a workspace_id from another chat or agent.'};
-const BOOTSTRAP_TOOL_NAMES=new Set(['mcpgo_workspace','mcpgo_browser_status','mcpgo_action_status']);
+export const workspaceParameter={type:'string',description:'REQUIRED for every browser action: use the private workspace_id obtained from clvn_workspace or your last browser tool result. Do not copy a workspace_id from another chat or agent.'};
+const BOOTSTRAP_TOOL_NAMES=new Set(['clvn_workspace','clvn_browser_status','clvn_action_status']);
 export const withWorkspaceToolSchema=(tool,{requireWorkspace=false}={})=>{
-  if(!tool?.name||!(/^(browser_|mcpgo_)/.test(tool.name)))return tool;
+  if(!tool?.name||!(/^(browser_|clvn_)/.test(tool.name)))return tool;
   const schema=tool.inputSchema||{type:'object',properties:{}};
   const isRequired=requireWorkspace&&!BOOTSTRAP_TOOL_NAMES.has(tool.name);
   const required=[...(schema.required||[])];

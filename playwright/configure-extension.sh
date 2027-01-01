@@ -57,4 +57,4 @@ chmod 600 "$MODE_TMP"
 mv -f "$TOKEN_TMP" "$TOKEN_FILE"
 mv -f "$MODE_TMP" "$MODE_FILE"
 unset TOKEN
-echo 'Extension token saved securely. Restart Browser MCP in McpGo to apply.'
+echo 'Extension token saved securely. Restart Browser MCP in MCP CLVN to apply.'

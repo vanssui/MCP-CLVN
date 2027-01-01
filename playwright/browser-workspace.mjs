@@ -1,7 +1,7 @@
 /**
- * McpGo browser workspace handles, shared by macOS and Windows.
+ * CLVN browser workspace handles, shared by macOS and Windows.
  * A workspace is NOT an authentication principal. The existing authenticated
- * MCP connection/local McpGo instance is the trust boundary. Possession of
+ * MCP connection/local CLVN instance is the trust boundary. Possession of
  * this unguessable locator alone must not bypass a stable conversation scope,
  * an existing session's tab ownership, or the proxy's browser action checks.
  *
@@ -52,7 +52,7 @@ export class BrowserWorkspaceRegistry {
   }
   /**
    * Explicit resume is allowed only from a newly bound, unoccupied transport
-   * session inside the same trusted McpGo instance. Stable header identities
+   * session inside the same trusted CLVN instance. Stable header identities
    * are immutable and cannot be reassigned by a model-supplied workspace ID.
    */
   resolve(currentAgent,mode,requestedId,{hasOwnedTabs=false}={}){

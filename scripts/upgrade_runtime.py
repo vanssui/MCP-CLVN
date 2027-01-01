@@ -148,7 +148,7 @@ def upgrade(seed: Path, support: Path) -> str:
                 old_version = manifest(installed)
             except (OSError, ValueError, RuntimeError):
                 # Earlier release versions may have no manifest; upgrade only
-                # if the installed runtime has the expected McpGo entrypoint.
+                # if the installed runtime has the expected CLVN entrypoint.
                 if not (installed / "onboarding/cli.py").is_file():
                     raise
                 old_version = (0, 0)

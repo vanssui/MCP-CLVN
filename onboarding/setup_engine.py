@@ -62,6 +62,11 @@ class SetupEngine:
         self.appdata = self.home / "Library/Application Support/McpGo"
         self.store = self.appdata / "Onboarding/state.json"
 
+    def browser_profile(self):
+        old = self.home / ".config/tunnel-client/mcpgo-browser.yaml"
+        new = old.with_name("clvn-browser.yaml")
+        return old.stem if old.is_file() and not old.is_symlink() and not new.exists() else new.stem
+
     def read_state(self) -> dict[str, Any]:
         if not self.store.exists():
             return {"version": 1, "installationRoot": str(self.root),
@@ -380,7 +385,7 @@ class SetupEngine:
             route = "exec/" + secrets.token_hex(32)
         targets = {
             "terminal": ("chat-terminal-hub", ids[0], "http://127.0.0.1:12848/" + route),
-            "browser": ("mcpgo-browser", ids[1], "http://127.0.0.1:8940/mcp"),
+            "browser": (self.browser_profile(), ids[1], "http://127.0.0.1:8940/mcp"),
         }
         browser_file = self.appdata / "playwright/tunnel.id"
         if browser_file.exists():
@@ -762,7 +767,7 @@ class SetupEngine:
         results = {}
         services = {
             "terminal": ("chat-terminal-hub", "com.chat-terminal-hub.openai.tunnel"),
-            "browser": ("mcpgo-browser", "com.mcphub.playwright.openai.tunnel"),
+            "browser": (self.browser_profile(), "com.mcphub.playwright.openai.tunnel"),
         }
         for name, (profile, secret_service) in services.items():
             try:
@@ -896,7 +901,7 @@ class SetupEngine:
             if details is not None:
                 details["mcpReady"] = True
             if verify_browser:
-                scope = send("tools/call", {"name": "mcpgo_workspace", "arguments": {}}, request_id=3)
+                scope = send("tools/call", {"name": "clvn_workspace", "arguments": {}}, request_id=3)
                 workspace_id = scope.get("result", {}).get("structuredContent", {}).get("workspace_id")
                 if not isinstance(workspace_id, str) or not workspace_id.startswith("ws_"):
                     return False

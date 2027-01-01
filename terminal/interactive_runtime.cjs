@@ -7,7 +7,7 @@ const {spawn} = require('node:child_process');
 const {StringDecoder} = require('node:string_decoder');
 const platform=require('./platform.js');
 const APP = __dirname;
-const CONFIG_PATH = process.env.MCPGO_TERMINAL_CONFIG || path.join(platform.dataRoot(),'terminal','config.json');
+const CONFIG_PATH = process.env.CLVN_TERMINAL_CONFIG || path.join(platform.dataRoot(),'terminal','config.json');
 fs.mkdirSync(path.dirname(CONFIG_PATH),{recursive:true,mode:0o700});
 const MAX_SESSIONS = 12;
 const MAX_TEXT = 262144;

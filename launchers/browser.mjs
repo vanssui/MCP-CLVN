@@ -32,10 +32,10 @@ function validateToken(token) {
 
 export function browserConfig({env=process.env,settingsDir=defaultSettingsDir,baseDir=mcp,role='browser'}={}) {
   if(!['browser','autosend'].includes(role))throw Error('Unknown browser client role');
-  const mode=(env.MCPGO_BROWSER_MODE || optionalSetting(settingsDir,'browser-mode') || 'extension').trim();
+  const mode=(env.CLVN_BROWSER_MODE || optionalSetting(settingsDir,'browser-mode') || 'extension').trim();
   if(mode!=='extension')throw Error('Only the official Playwright Chrome Extension is supported; CDP has been removed');
-  const port=Number(role==='autosend'?env.MCPGO_AUTOSEND_PLAYWRIGHT_PORT||8932:
-    env.MCPGO_PLAYWRIGHT_PORT||8931);
+  const port=Number(role==='autosend'?env.CLVN_AUTOSEND_PLAYWRIGHT_PORT||8932:
+    env.CLVN_PLAYWRIGHT_PORT||8931);
   if(!Number.isInteger(port) || port<1024 || port>65535)
     throw Error('Invalid Playwright backend port');
   const args=[join(baseDir,'node_modules/@playwright/mcp/cli.js'),
@@ -54,9 +54,9 @@ export function browserConfig({env=process.env,settingsDir=defaultSettingsDir,ba
     childEnv.PLAYWRIGHT_MCP_SESSION_NAME=role==='autosend'?'MCP CLVN AutoSend':'MCP CLVN';
     childEnv.PLAYWRIGHT_MCP_SESSION_COLOR=role==='autosend'?'blue':'purple';
     // One backend process per extension client/group. AutoSend never uses the
-    // MCPGo Browser agent's shared tab group or its tab-index registry.
+    // MCP CLVN Browser agent's shared tab group or its tab-index registry.
     args.push('--extension','--background','--shared-browser-context');
-    const profile=(env.MCPGO_CHROME_PROFILE_DIR || optionalSetting(settingsDir,'chrome-profile') ||
+    const profile=(env.CLVN_CHROME_PROFILE_DIR || optionalSetting(settingsDir,'chrome-profile') ||
       detectUniqueExtensionProfile() || '').trim();
     if(profile) {
       if (!/^[A-Za-z0-9 _.-]{1,100}$/.test(profile) || profile==='.' || profile==='..')

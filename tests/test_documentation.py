@@ -1,4 +1,4 @@
-"""Regression gates for McpGo public-facing documentation and standalone CDP scripts."""
+"""Regression gates for CLVN public-facing documentation and standalone CDP scripts."""
 import re
 import unittest
 from pathlib import Path

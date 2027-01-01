@@ -8,7 +8,7 @@ import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 
 function withSettings(run) {
-  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mcpgo-browser-test-'));
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'clvn-browser-test-'));
   try {run(dir);} finally {fs.rmSync(dir,{recursive:true,force:true});}
 }
 
@@ -37,24 +37,24 @@ test('token enables one persistent Playwright Extension browser shared between H
 
 test('extension without token fails closed',()=>{
   withSettings(dir=>{
-    assert.throws(()=>browserConfig({env:{MCPGO_BROWSER_MODE:'extension'},settingsDir:dir}),/not configured/);
+    assert.throws(()=>browserConfig({env:{CLVN_BROWSER_MODE:'extension'},settingsDir:dir}),/not configured/);
   });
 });
 
 test('extension refuses insecure token files and invalid mode',()=>{
   withSettings(dir=>{
     fs.writeFileSync(path.join(dir,'extension-token'),'abcdefghijklmnopqrstuvwxyz012345',{mode:0o644});
-    assert.throws(()=>browserConfig({env:{MCPGO_BROWSER_MODE:'extension'},settingsDir:dir}),/private regular file/);
-    assert.throws(()=>browserConfig({env:{MCPGO_BROWSER_MODE:'unexpected'},settingsDir:dir}),/Only the official Playwright/);
+    assert.throws(()=>browserConfig({env:{CLVN_BROWSER_MODE:'extension'},settingsDir:dir}),/private regular file/);
+    assert.throws(()=>browserConfig({env:{CLVN_BROWSER_MODE:'unexpected'},settingsDir:dir}),/Only the official Playwright/);
   });
 });
 
 test('CDP is unsupported and Chrome profile remains configurable',()=>{
   withSettings(dir=>{
     fs.writeFileSync(path.join(dir,'chrome-profile'),'Profile 1\n');
-    const cfg=browserConfig({env:{MCPGO_BROWSER_MODE:'extension',PLAYWRIGHT_MCP_EXTENSION_TOKEN:'abcdefghijklmnopqrstuvwxyz012345'},settingsDir:dir});
+    const cfg=browserConfig({env:{CLVN_BROWSER_MODE:'extension',PLAYWRIGHT_MCP_EXTENSION_TOKEN:'abcdefghijklmnopqrstuvwxyz012345'},settingsDir:dir});
     assert.deepEqual(cfg.args.slice(-2),['--profile-dir-name','Profile 1']);
-    assert.throws(()=>browserConfig({env:{MCPGO_BROWSER_MODE:'cdp'},settingsDir:dir}),/CDP has been removed/);
+    assert.throws(()=>browserConfig({env:{CLVN_BROWSER_MODE:'cdp'},settingsDir:dir}),/CDP has been removed/);
   });
 });
 
@@ -89,11 +89,11 @@ test('setup does not accept a token on a non-interactive stdin',()=>{
 
 test('trial mode can use a separate localhost port without changing the live backend',()=>{
   withSettings(dir=>{
-    const cfg=browserConfig({env:{MCPGO_PLAYWRIGHT_PORT:'8999',PLAYWRIGHT_MCP_EXTENSION_TOKEN:'abcdefghijklmnopqrstuvwxyz012345'},settingsDir:dir});
+    const cfg=browserConfig({env:{CLVN_PLAYWRIGHT_PORT:'8999',PLAYWRIGHT_MCP_EXTENSION_TOKEN:'abcdefghijklmnopqrstuvwxyz012345'},settingsDir:dir});
     const index=cfg.args.indexOf('--port');
     assert.equal(cfg.port,8999);
     assert.equal(cfg.args[index+1],'8999');
-    assert.throws(()=>browserConfig({env:{MCPGO_PLAYWRIGHT_PORT:'0',PLAYWRIGHT_MCP_EXTENSION_TOKEN:'abcdefghijklmnopqrstuvwxyz012345'},settingsDir:dir}),/port/);
-    assert.throws(()=>browserConfig({env:{MCPGO_PLAYWRIGHT_PORT:'70000',PLAYWRIGHT_MCP_EXTENSION_TOKEN:'abcdefghijklmnopqrstuvwxyz012345'},settingsDir:dir}),/port/);
+    assert.throws(()=>browserConfig({env:{CLVN_PLAYWRIGHT_PORT:'0',PLAYWRIGHT_MCP_EXTENSION_TOKEN:'abcdefghijklmnopqrstuvwxyz012345'},settingsDir:dir}),/port/);
+    assert.throws(()=>browserConfig({env:{CLVN_PLAYWRIGHT_PORT:'70000',PLAYWRIGHT_MCP_EXTENSION_TOKEN:'abcdefghijklmnopqrstuvwxyz012345'},settingsDir:dir}),/port/);
   });
 });

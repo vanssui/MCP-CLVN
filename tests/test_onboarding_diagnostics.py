@@ -20,7 +20,7 @@ class OnboardingDiagnosticsTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.patched = patch.dict(os.environ, {"MCPGO_USER_DATA": self.temp.name})
+        self.patched = patch.dict(os.environ, {"CLVN_USER_DATA": self.temp.name})
         self.patched.start()
         self.addCleanup(self.patched.stop)
         d._SECRET_VALUES.clear()
@@ -82,7 +82,7 @@ class OnboardingDiagnosticsTests(unittest.TestCase):
             for i in range(6):
                 d.event("stage", step=i, detail="a" * 120)
         self.assertTrue(list((d.log_dir() / "archive").glob("*.log")))
-        out = Path(self.temp.name) / "mcpgo-onboarding-diagnostics-test.zip"
+        out = Path(self.temp.name) / "clvn-onboarding-diagnostics-test.zip"
         response = d.export_zip(str(out))
         self.assertEqual(response["fileName"], out.name)
         with zipfile.ZipFile(out) as archive:
@@ -110,7 +110,7 @@ class OnboardingDiagnosticsTests(unittest.TestCase):
         d.event("ready")
         with self.assertRaises(ValueError):
             d.export_zip(str(Path(self.temp.name) / "important.txt"))
-        link = Path(self.temp.name) / "mcpgo-onboarding-diagnostics-link.zip"
+        link = Path(self.temp.name) / "clvn-onboarding-diagnostics-link.zip"
         link.symlink_to(Path(self.temp.name) / "target.txt")
         with self.assertRaises(ValueError):
             d.export_zip(str(link))

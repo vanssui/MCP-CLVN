@@ -18,7 +18,7 @@
 	<key>ProgramArguments</key>
 	<array>
 		<string>__NODE_BIN__</string>
-		<string>__MCPGO_ROOT__/playwright/restricted-proxy.mjs</string>
+		<string>__CLVN_ROOT__/playwright/restricted-proxy.mjs</string>
 		<string>shared</string>
 	</array>
 	<key>RunAtLoad</key>
@@ -30,6 +30,6 @@
 	<key>ThrottleInterval</key>
 	<integer>10</integer>
 	<key>WorkingDirectory</key>
-	<string>__MCPGO_ROOT__/playwright</string>
+	<string>__CLVN_ROOT__/playwright</string>
 </dict>
 </plist>

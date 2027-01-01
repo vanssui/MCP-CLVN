@@ -42,7 +42,7 @@ Worker — `terminal/pty_worker.py`, созданный через `/usr/bin/pyt
 
 ## Восстановление и точечные блокировки (2.0.4)
 
-Оба терминальных MCP входа показывают mcpgo_recover, job_status,
+Оба терминальных MCP входа показывают clvn_recover, job_status,
 resource_lock_status и остальные durable job-инструменты. OneShot
 terminal_exec автоматически создает durable operation_id даже без
 специальных действий агента. При обрыве нужно сначала прочитать реестр,
@@ -144,4 +144,4 @@ TerminalHub — **мощный execution interface к Mac**, не jailed shell. 
 
 Используйте `request_id` при работе с долгими задачами и не создавайте новый для повторения уже отправленного запроса после потери MCP-ответа. В текущем runtime сохраняются первые 64 MiB stdout и stderr на поток, затем выставляется `truncated`. Полное отсутствие stdout не является доказательством зависания, если heartbeat обновляется.
 
-Для изолированных тестов используются `MCPGO_JOB_ROOT`, `MCPGO_ONESHOT_CONFIG` и `MCPGO_ONESHOT_PORT`, без доступа к действующим пользовательским заданиям.
+Для изолированных тестов используются `CLVN_JOB_ROOT`, `CLVN_ONESHOT_CONFIG` и `CLVN_ONESHOT_PORT`, без доступа к действующим пользовательским заданиям.

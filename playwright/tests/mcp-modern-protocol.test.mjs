@@ -38,5 +38,5 @@ test('ChatGPT anonymized conversation id is hashed; no client name inferred',()=
  assert.doesNotMatch(a,/my-chat/);
  assert.equal(normalizedConversationHint({}, {'io.modelcontextprotocol/clientInfo':{name:'ChatGPT',version:'1'}}),null);
  assert.equal(normalizedConversationHint({}, {'openai/session':'A'}),null);
- assert.equal(normalizedConversationHint({'x-mcpgo-conversation-id':'autosend-123'}, {'openai/session':'something'}),'autosend-123');
+ assert.equal(normalizedConversationHint({'x-clvn-conversation-id':'autosend-123'}, {'openai/session':'something'}),'autosend-123');
 });

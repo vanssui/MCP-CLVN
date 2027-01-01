@@ -52,7 +52,7 @@ class DmgPackagingTests(unittest.TestCase):
     def test_app_stages_from_source_only_without_a_compiled_bundle(self):
         """A clean Git checkout must not need MCP CLVN.app or old signatures."""
         builder = load_script("build_release_src_only", ROOT / "scripts/build_release_dmg.py")
-        with tempfile.TemporaryDirectory(prefix="mcpgo-source-only-") as tmp:
+        with tempfile.TemporaryDirectory(prefix="clvn-source-only-") as tmp:
             temp = Path(tmp)
             source = temp / "project"
             for name in ("Info.plist", "AppIcon.icns", "CLVN.png"):
@@ -86,7 +86,7 @@ class DmgPackagingTests(unittest.TestCase):
 
     def test_user_launchagent_templates_use_bundled_runtime_when_present(self):
         setup = load_script("setup_macos_for_dmg_tests", ROOT / "scripts/setup_macos.py")
-        with tempfile.TemporaryDirectory(prefix="mcpgo-dmg-test-") as tmp:
+        with tempfile.TemporaryDirectory(prefix="clvn-dmg-test-") as tmp:
             fake_root = Path(tmp) / "Runtime"
             home = Path(tmp) / "a different macOS user"
             (fake_root / "vendor/node/bin").mkdir(parents=True)
@@ -108,7 +108,7 @@ class DmgPackagingTests(unittest.TestCase):
             self.assertTrue(parsed["EnvironmentVariables"]["PATH"].startswith(
                 str(fake_root / "vendor/node/bin")
             ))
-            self.assertNotIn("__MCPGO_ROOT__", str(parsed))
+            self.assertNotIn("__CLVN_ROOT__", str(parsed))
             self.assertNotIn("__HOME__", str(parsed))
 
     def test_staged_app_has_integrity_manifest_when_built(self):

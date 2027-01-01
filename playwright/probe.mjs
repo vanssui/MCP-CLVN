@@ -48,7 +48,7 @@ try {
     console.log('MCP_2026_DISCOVER=PASS');
   }else{
     const init=await send(1,'initialize',{protocolVersion:'2025-03-26',
-      capabilities:{},clientInfo:{name:'mcpgo-private-backend-probe',version:'1.0.0'}});
+      capabilities:{},clientInfo:{name:'clvn-private-backend-probe',version:'1.0.0'}});
     if(!init?.result?.serverInfo)throw Error('Private Playwright MCP initialize response lacks serverInfo');
     console.log('PRIVATE_PLAYWRIGHT_INITIALIZE=PASS');
     await send(null,'notifications/initialized');
@@ -72,7 +72,7 @@ try {
     console.log('EXTERNAL_NAVIGATION_FILTER=DISABLED');
   }
   if (process.env.PLAYWRIGHT_MCP_VERIFY_TABS === '1') {
-    const scope=external?await send(72,'tools/call',{name:'mcpgo_workspace',arguments:{}}):null;
+    const scope=external?await send(72,'tools/call',{name:'clvn_workspace',arguments:{}}):null;
     const workspaceId=scope?.result?.structuredContent?.workspace_id;
     if(external&&!workspaceId)throw Error('MCP workspace was not created');
     const tabs=await send(73,'tools/call',{name:'browser_tabs',

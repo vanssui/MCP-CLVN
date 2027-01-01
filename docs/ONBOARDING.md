@@ -30,7 +30,7 @@
 
 ## State, безопасность и идемпотентность
 
-Файл состояния: ~/Library/Application Support/McpGo/Onboarding/state.json.
+Файл состояния: <APP_DATA>/Onboarding/state.json.
 
 Права: 0600, каталог 0700, запись через atomic replace. Привязан к физическому install root. Содержит случайный ID установки, фазу, tunnel IDs, происхождение каждого ресурса и pending remote operation. API keys в него не попадают.
 
@@ -64,7 +64,7 @@ Admin key вводится через SecureField, передаётся в от�
 
 ## Устройство профилей
 
-Terminal: профиль chat-terminal-hub с private endpoint OneShot. Browser: профиль mcpgo-browser для команды doctor и локальный tunnel.id, используемый действующим browser launcher.
+Terminal: профиль chat-terminal-hub с private endpoint OneShot. Browser: профиль clvn-browser для команды doctor и локальный tunnel.id, используемый действующим browser launcher.
 
 Локальные профили генерирует именно установленный tunnel-client init, а не вручную написанный YAML. Его текущую справку необходимо проверять после обновлений tunnel-client.
 
@@ -80,7 +80,7 @@ Terminal: профиль chat-terminal-hub с private endpoint OneShot. Browser:
 ## Маркер владельца LaunchAgent
 
 Во время установки scripts/setup_macos.py записывает переменную
-MCPGO_INSTALL_ROOT в EnvironmentVariables каждого пользовательского plist.
+CLVN_INSTALL_ROOT в EnvironmentVariables каждого пользовательского plist.
 Это особенно необходимо для терминального туннеля: его ProgramArguments
 указывает на Application Support, а не исходный проект. На последующих
 запусках установщик сверяет метку с каноническим root; несовпадение означает
@@ -270,3 +270,5 @@ owner_project_access=any и owner.service_account.id. Сами ключи,
 Старые ключи приложение не удаляет: прежний мог быть успешно выпущен,
 но его ответ был потерян. Отзыв старых ключей пользователь выполняет
 отдельно после успешной проверки нового.
+
+`<APP_DATA>` — каталог данных текущей установки. В приложении открой «… → Папка MCP» и перейди на уровень выше.

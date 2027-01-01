@@ -25,9 +25,9 @@ function readProgress(chunk){
  while((newline=progressBuffer.indexOf('\n'))!==-1){
   const line=progressBuffer.slice(0,newline).trimEnd();
   progressBuffer=progressBuffer.slice(newline+1);
-  if(!line.startsWith('[MCPGO_PROGRESS] '))continue;
+  if(!line.startsWith('[CLVN_PROGRESS] '))continue;
   try{
-   const value=JSON.parse(line.slice('[MCPGO_PROGRESS] '.length));
+   const value=JSON.parse(line.slice('[CLVN_PROGRESS] '.length));
    if(typeof value.stage!=='string'||value.stage.length>120||
       !Number.isFinite(value.percent)||value.percent<0||value.percent>100)continue;
    progress={percent:Math.round(value.percent*10)/10,

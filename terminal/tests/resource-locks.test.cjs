@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const os=require('node:os');
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'mcpgo-lock-tests-'));
-process.env.MCPGO_JOB_ROOT=root;
+process.env.CLVN_JOB_ROOT=root;
 const locks=require('../resource_locks.js');
 after(()=>fs.rmSync(root,{recursive:true,force:true}));
 const a='a'.repeat(48),b='b'.repeat(48);

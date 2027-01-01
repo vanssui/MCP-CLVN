@@ -1,4 +1,5 @@
-"""License consistency checks for McpGo public source distribution."""
+"""License consistency checks for MCP CLVN public source distribution."""
+import hashlib
 import json
 import unittest
 from pathlib import Path
@@ -9,7 +10,8 @@ class OpenSourceLicenseTests(unittest.TestCase):
     def test_mit_full_text_and_notice(self):
         license_text=(ROOT/"LICENSE").read_text(encoding="utf-8")
         self.assertTrue(license_text.startswith("MIT License\n\n"))
-        self.assertIn("Copyright (c) 2026 McpGo contributors",license_text)
+        self.assertEqual(hashlib.sha256(license_text.encode()).hexdigest(),"2f54105dbff7ce99e490340e3a44ef9d4e5bc63cb8593885b0871e5a3a15d048")
+        self.assertRegex(license_text, r"Copyright \(c\) 2026 .+ contributors")
         self.assertIn("Permission is hereby granted, free of charge",license_text)
         self.assertIn("The above copyright notice and this permission notice",license_text)
         self.assertIn('THE SOFTWARE IS PROVIDED "AS IS"',license_text)

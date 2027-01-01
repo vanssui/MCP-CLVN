@@ -2,9 +2,9 @@ import {chatGPTConversationKey} from '../playwright/chatgpt-url.mjs';
 /**
  * Page-scoped guarded Send. The last safety check and one Send click happen
  * synchronously in ONE browser_evaluate invocation, under the proxy's shared
- * Chrome lock. The proxy claims x-mcpgo-action-id before dispatch.
+ * Chrome lock. The proxy claims x-clvn-action-id before dispatch.
  *
- * The function source is serialized rather than evaluated by McpGo itself.
+ * The function source is serialized rather than evaluated by CLVN itself.
  */
 export const SAFE_EDITORS=new Set([
  '#prompt-textarea','[contenteditable="true"][role="textbox"]'
@@ -46,9 +46,9 @@ export function guardedClickInPage(cfg) {
  // guarded, same-tab, last-moment probe below has succeeded.
  if((stop||streaming)&&!cfg.serverConfirmedComplete)return refuse('GENERATION_ACTIVE');
  if(cfg.streamSequence!==null&&cfg.streamSequence!==undefined&&
-    window.__mcpgoAutoSendStream?.sequence!==cfg.streamSequence)
+    window.__clvnAutoSendStream?.sequence!==cfg.streamSequence)
    return refuse('STREAM_PROGRESS');
- const observation=window.__mcpgoAutoSendObserver;
+ const observation=window.__clvnAutoSendObserver;
  // DOM re-renders are not proof that the assistant is working. For a live
  // dispatch the fresh, same-tab COMPLETE server probe plus stream sequence
  // take precedence; offline/uncertain dispatches keep the strict DOM guard.
@@ -68,8 +68,8 @@ export function guardedClickInPage(cfg) {
  const send=buttons[0];
  if(send.disabled||send.getAttribute?.('aria-disabled')==='true')
    return refuse('SEND_DISABLED');
- const sent=window.__mcpgoAutoSendClickedIds||
-   (window.__mcpgoAutoSendClickedIds=new Set());
+ const sent=window.__clvnAutoSendClickedIds||
+   (window.__clvnAutoSendClickedIds=new Set());
  if(sent.has(cfg.actionId))return refuse('DUPLICATE_ACTION');
  sent.add(cfg.actionId);
  // The one and only mutating step. A lost response must NOT replay this.
@@ -107,7 +107,7 @@ export function buildGuardedClick({url,message,editorSelector,sendSelector,
   'response=await res.json();}finally{clearTimeout(timer);}}'+
   'catch{return {status:"refused",code:"STREAM_STATUS_UNAVAILABLE"};}'+
   'if(response?.status!=="COMPLETE")return {status:"refused",code:"GENERATION_ACTIVE"};'+
-  'const stream=window.__mcpgoAutoSendStream;'+
+  'const stream=window.__clvnAutoSendStream;'+
   'if(stream?.active&&Date.now()-Number(stream.lastEventAt||0)<5000)'+
   'return {status:"refused",code:"STREAM_PROGRESS"};'+
   'cfg.serverConfirmedComplete=true;return ('+guardedClickInPage.toString()+')(cfg); }';

@@ -2,7 +2,7 @@
  * Portable MCP agent scope registry. No platform-specific Chrome APIs.
  * A downstream MCP transport session is a scoped agent ONLY while it keeps
  * presenting its returned session id. Reconnects can retain identity through
- * an explicit stable x-mcpgo-agent-id or x-mcpgo-conversation-id header.
+ * an explicit stable x-clvn-agent-id or x-clvn-conversation-id header.
  * We never infer a conversation from clientInfo.name: multiple chats can have
  * the same name. Legacy clients without a transport id remain unscoped.
  */
@@ -12,7 +12,7 @@ const SCOPE_RE=/^[A-Za-z0-9._:-]{3,128}$/;
 const SID_RE=/^[a-f0-9-]{36}$/;
 export const validScopeHint=value=>typeof value==='string'&&SCOPE_RE.test(value);
 export const normalizeHint=(headers={})=>{
-  const hint=headers['x-mcpgo-agent-id']||headers['x-mcpgo-conversation-id'];
+  const hint=headers['x-clvn-agent-id']||headers['x-clvn-conversation-id'];
   return validScopeHint(hint)?hint:null;
 };
 export class AgentScopeRegistry {
@@ -50,7 +50,7 @@ export class AgentScopeRegistry {
         bound.expires=this.now()+this.ttlMs;
         return {agent:bound.agent,mode:bound.mode,sessionId:sid};
       }
-      return {error:'MCPGO_SESSION_EXPIRED'};
+      return {error:'CLVN_SESSION_EXPIRED'};
     }
     const hint=normalizeHint(headers);
     if(hint)return {agent:this._id(hint),mode:'stable',sessionId:null};
@@ -60,7 +60,7 @@ export class AgentScopeRegistry {
     const sid=headers['mcp-session-id'];
     if(typeof sid!=='string')return {error:'WORKSPACE_REQUIRES_MCP_SESSION'};
     const session=this.sessions.get(sid);
-    if(!session)return {error:'MCPGO_SESSION_EXPIRED'};
+    if(!session)return {error:'CLVN_SESSION_EXPIRED'};
     if(session.mode==='stable'&&session.agent!==agent)
       return {error:'WORKSPACE_STABLE_SCOPE_CONFLICT'};
     session.agent=agent;

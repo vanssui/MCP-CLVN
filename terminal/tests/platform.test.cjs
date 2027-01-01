@@ -10,7 +10,7 @@ test('original macOS paths and shell remain compatible',()=>{
 test('Windows paths are native and respect LOCALAPPDATA',()=>{
  assert.equal(p.dataRoot('win32',{LOCALAPPDATA:'C:\\Users\\demo\\AppData\\Local'},'C:\\Users\\demo'),
  'C:\\Users\\demo\\AppData\\Local\\McpGo');
- assert.equal(p.jobRoot('win32',{MCPGO_JOB_ROOT:'D:\\Work\\jobs'},'C:\\Users\\demo'),'D:\\Work\\jobs');
+ assert.equal(p.jobRoot('win32',{CLVN_JOB_ROOT:'D:\\Work\\jobs'},'C:\\Users\\demo'),'D:\\Work\\jobs');
  assert.equal(p.jobRoot('win32',{LOCALAPPDATA:'C:\\User\\Local'},'C:\\User'),'C:\\User\\Local\\McpGo\\OneShotJobs');
 });
 test('Windows commands roundtrip Unicode, quotes and metacharacters',()=>{

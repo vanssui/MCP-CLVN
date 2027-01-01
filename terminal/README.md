@@ -10,7 +10,7 @@
 
 ## OneShot
 
-`terminal_exec({command,cwd?,timeout_ms?,request_id?,resource_key?})` запускает команду как долговечный фоновый Job. Если команда завершилась за 12 секунд, возвращается результат; иначе процесс не останавливается, а возвращаются `promoted_to_job:true`, `job_id` и `result_ready:false`. Дальше используйте `job_status` / `job_result` / `job_logs`. После обрыва проверяйте `mcpgo_recover`, не повторяйте операцию вслепую. `timeout_ms` ограничивает время самой команды (по умолчанию 20 минут, максимум 4 часа), а не ожидание MCP. Ожидание MCP — до 12 секунд; для тестов значение настраивается через `MCPGO_TERMINAL_SYNC_WAIT_MS` (100–15000 мс). Одинаково работает на macOS и Windows.
+`terminal_exec({command,cwd?,timeout_ms?,request_id?,resource_key?})` запускает команду как долговечный фоновый Job. Если команда завершилась за 12 секунд, возвращается результат; иначе процесс не останавливается, а возвращаются `promoted_to_job:true`, `job_id` и `result_ready:false`. Дальше используйте `job_status` / `job_result` / `job_logs`. После обрыва проверяйте `clvn_recover`, не повторяйте операцию вслепую. `timeout_ms` ограничивает время самой команды (по умолчанию 20 минут, максимум 4 часа), а не ожидание MCP. Ожидание MCP — до 12 секунд; для тестов значение настраивается через `CLVN_TERMINAL_SYNC_WAIT_MS` (100–15000 мс). Одинаково работает на macOS и Windows.
 
 ## Длительные jobs
 
@@ -59,7 +59,7 @@ MCP 2026-07-28 via `server/discover`, `tools/list`, `tools/call`, per-request
 capabilities and routing headers, and `resultType:complete` server metadata.
 Existing ChatGPT Terminal connections may still send 2025 `initialize`;
 that is temporarily accepted while migrating the real plugin. Set
-`MCPGO_DISABLE_LEGACY=1` after an actual verified 2026 plugin handshake.
+`CLVN_DISABLE_LEGACY=1` after an actual verified 2026 plugin handshake.
 The durable job engine, idempotency, resource locks, interactive terminal
 operations, and recovery IDs remain unchanged. `interactive_runtime.cjs` handles interactive sessions and the local UI
 inside the same Terminal MCP process; no extra HTTP listener is needed.

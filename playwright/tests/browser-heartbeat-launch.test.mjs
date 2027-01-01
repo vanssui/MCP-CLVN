@@ -4,13 +4,13 @@ import {readFileSync} from 'node:fs';
 import {browserConfig} from '../../launchers/browser.mjs';
 
 test('macOS Playwright backend disables the HTTP ping heartbeat by default',()=>{
-  const config=browserConfig({env:{PLAYWRIGHT_MCP_EXTENSION_TOKEN:'abcdefghijklmnopqrstuvwxyz012345'},settingsDir:'/nonexistent/mcpgo-heartbeat-settings'});
+  const config=browserConfig({env:{PLAYWRIGHT_MCP_EXTENSION_TOKEN:'abcdefghijklmnopqrstuvwxyz012345'},settingsDir:'/nonexistent/clvn-heartbeat-settings'});
   assert.equal(config.env.PLAYWRIGHT_MCP_PING_TIMEOUT_MS,'0');
   assert.equal(config.args.includes('--shared-browser-context'),true);
 });
 test('macOS Playwright backend permits an explicit ping timeout override',()=>{
   const config=browserConfig({env:{PLAYWRIGHT_MCP_EXTENSION_TOKEN:'abcdefghijklmnopqrstuvwxyz012345',PLAYWRIGHT_MCP_PING_TIMEOUT_MS:'4500'},
-    settingsDir:'/nonexistent/mcpgo-heartbeat-settings'});
+    settingsDir:'/nonexistent/clvn-heartbeat-settings'});
   assert.equal(config.env.PLAYWRIGHT_MCP_PING_TIMEOUT_MS,'4500');
 });
 test('Windows Playwright backend also disables the HTTP ping heartbeat',()=>{

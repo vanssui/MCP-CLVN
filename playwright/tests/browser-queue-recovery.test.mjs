@@ -13,7 +13,7 @@ class ProxyTestClient{
   const args=modernParams(params,'MCP CLVN Browser Test');
   const req={jsonrpc:'2.0',id:++this.id,method,params:args};
   const response=await this.fetcher(this.url,{method:'POST',headers:{
-   ...modernHeaders(method,args),'x-mcpgo-conversation-id':this.scope
+   ...modernHeaders(method,args),'x-clvn-conversation-id':this.scope
   },body:JSON.stringify(req)});
   if(!response.ok)throw Error('MCP HTTP '+response.status);
   const body=await response.text();
@@ -55,8 +55,8 @@ test('stalled browser calls do not retain dead queue entries or hide saturation 
  const reserved=http.createServer();const proxyPort=await listen(reserved);
  await new Promise(resolve=>reserved.close(resolve));
  const proxy=spawn(process.execPath,[fileURLToPath(new URL('../restricted-proxy.mjs',import.meta.url)),'shared'],{
-  env:{...process.env,NODE_ENV:'test',MCPGO_TEST_QUEUE_WAIT_MS:'120',
-   MCPGO_PROXY_PORT:String(proxyPort),MCPGO_BACKEND_PORT:String(backendPort)},
+  env:{...process.env,NODE_ENV:'test',CLVN_TEST_QUEUE_WAIT_MS:'120',
+   CLVN_PROXY_PORT:String(proxyPort),CLVN_BACKEND_PORT:String(backendPort)},
   stdio:['ignore','pipe','pipe']});
  try{
   const healthUrl=`http://127.0.0.1:${proxyPort}/healthz`;
@@ -112,7 +112,7 @@ test('SSE final JSON-RPC result releases the browser lock even if heartbeat stre
  const reserved=http.createServer();const proxyPort=await listen(reserved);
  await new Promise(resolve=>reserved.close(resolve));
  const proxy=spawn(process.execPath,[fileURLToPath(new URL('../restricted-proxy.mjs',import.meta.url)),'shared'],{
-  env:{...process.env,NODE_ENV:'test',MCPGO_PROXY_PORT:String(proxyPort),MCPGO_BACKEND_PORT:String(backendPort)},
+  env:{...process.env,NODE_ENV:'test',CLVN_PROXY_PORT:String(proxyPort),CLVN_BACKEND_PORT:String(backendPort)},
   stdio:['ignore','pipe','pipe']});
  try{
   const healthUrl=`http://127.0.0.1:${proxyPort}/healthz`;

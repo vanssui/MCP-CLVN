@@ -9,7 +9,7 @@ function emit(message){
 }
 let pty;
 try{
-  const modulePath=process.env.MCPGO_NODE_PTY_MODULE;
+  const modulePath=process.env.CLVN_NODE_PTY_MODULE;
   if(!modulePath||!path.isAbsolute(modulePath)||!fs.existsSync(modulePath))
     throw Error('WINDOWS_PTY_MODULE_NOT_INSTALLED');
   pty=require(modulePath);
@@ -18,7 +18,7 @@ try{
   process.exit(1);
 }
 const size={cols:100,rows:32};
-const shell=process.env.MCPGO_PTY_SHELL || 'powershell.exe';
+const shell=process.env.CLVN_PTY_SHELL || 'powershell.exe';
 if(!['powershell.exe','pwsh.exe','cmd.exe'].includes(path.win32.basename(shell).toLowerCase())){
   emit({event:'error',message:'UNSUPPORTED_PTY_SHELL'});process.exit(2);
 }

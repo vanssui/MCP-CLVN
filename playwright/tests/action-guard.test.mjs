@@ -76,9 +76,9 @@ const backendPort=await listen(backend);
 const reserved=http.createServer(),proxyPort=await listen(reserved);
 await new Promise(resolve=>reserved.close(resolve));
 const proxy=spawn(process.execPath,[fileURLToPath(new URL('../restricted-proxy.mjs',import.meta.url)),'shared'],
- {env:{...process.env,NODE_ENV:'test',MCPGO_LEGACY_TEST_ONLY:'1',MCPGO_PROXY_PORT:String(proxyPort),
-  MCPGO_BACKEND_PORT:String(backendPort),
-  MCPGO_ACTION_ROOT:path.join(folder,'integration')},stdio:['ignore','pipe','pipe']});
+ {env:{...process.env,NODE_ENV:'test',CLVN_LEGACY_TEST_ONLY:'1',CLVN_PROXY_PORT:String(proxyPort),
+  CLVN_BACKEND_PORT:String(backendPort),
+  CLVN_ACTION_ROOT:path.join(folder,'integration')},stdio:['ignore','pipe','pipe']});
 let proxyStderr='';
 proxy.stderr.on('data',b=>proxyStderr+=b.toString());
 after(async()=>{
@@ -99,8 +99,8 @@ let sequence=0;
 async function call(method,params,actionId,expectedUrl){
  const body={jsonrpc:'2.0',id:++sequence,method,params};
  const headers={'content-type':'application/json',accept:'application/json, text/event-stream'};
- if(actionId)headers['x-mcpgo-action-id']=actionId;
- if(expectedUrl)headers['x-mcpgo-expected-url']=expectedUrl;
+ if(actionId)headers['x-clvn-action-id']=actionId;
+ if(expectedUrl)headers['x-clvn-expected-url']=expectedUrl;
  const res=await fetch(base,{method:'POST',headers,body:JSON.stringify(body)});
  const text=await res.text();
  return {status:res.status,text};
@@ -110,7 +110,7 @@ await call('notifications/initialized');
 test('proxy exposes read-only action status and blocks duplicate POST',async()=>{
  const list=await call('tools/list');
  assert.equal(list.status,200);
- assert.match(list.text,/mcpgo_action_status/);
+ assert.match(list.text,/clvn_action_status/);
  const id='browser-idempotency-000001';
  const first=await call('tools/call',{name:'browser_click',arguments:{target:'send'}},id);
  assert.equal(first.status,200);
@@ -118,7 +118,7 @@ test('proxy exposes read-only action status and blocks duplicate POST',async()=>
  const repeated=await call('tools/call',{name:'browser_click',arguments:{target:'send'}},id);
  assert.equal(repeated.status,409);
  assert.equal(clickCount,prior);
- const status=await call('tools/call',{name:'mcpgo_action_status',arguments:{request_id:id}});
+ const status=await call('tools/call',{name:'clvn_action_status',arguments:{request_id:id}});
  assert.equal(status.status,200);
  assert.match(status.text,/completed/);
 });
@@ -130,7 +130,7 @@ test('a lost backend response stays unknown and does not dispatch again',async()
  const duplicate=await call('tools/call',{name:'browser_click',arguments:{target:'abort'}},id);
  assert.equal(duplicate.status,409);
  assert.equal(clickCount,prior);
- const receipt=await call('tools/call',{name:'mcpgo_action_status',arguments:{request_id:id}});
+ const receipt=await call('tools/call',{name:'clvn_action_status',arguments:{request_id:id}});
  assert.match(receipt.text,/unknown/);
 });
 test('shared browser tool calls are serialized across concurrent clients',async()=>{
@@ -161,7 +161,7 @@ test('expected URL scope protects browser click from another client switching ta
   'url-guard-wrong-0001',wrong);
  assert.equal(denied.status,409);
  assert.equal(clickCount,before);
- const receipt=await call('tools/call',{name:'mcpgo_action_status',arguments:{request_id:'url-guard-wrong-0001'}});
+ const receipt=await call('tools/call',{name:'clvn_action_status',arguments:{request_id:'url-guard-wrong-0001'}});
  assert.match(receipt.text,/not_found/,'refused URL must not consume action ID');
  const accepted=await call('tools/call',{name:'browser_click',arguments:{target:'send'}},
   'url-guard-correct-0001',correct);

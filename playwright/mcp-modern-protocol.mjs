@@ -61,7 +61,7 @@ export function validateModernRequest(headers,data){
  return null;
 }
 export function normalizedConversationHint(headers,meta){
- const explicit=headers['x-mcpgo-agent-id']||headers['x-mcpgo-conversation-id'];
+ const explicit=headers['x-clvn-agent-id']||headers['x-clvn-conversation-id'];
  if(explicit)return explicit;
  // ChatGPT may supply anonymized conversation identity; only treat it as a
  // stable, untrusted locator INSIDE the already authorized local MCP tunnel.
@@ -88,7 +88,7 @@ export function modernizeResponse(raw,contentType,{cache=false}={}){
 }
 export function discoverResult({serverInfo=SERVER_INFO,instructions}={}){
  return {resultType:'complete',supportedVersions:[MODERN_PROTOCOL],capabilities:{tools:{}},
-   instructions:instructions||'MCP CLVN tab isolation: first call mcpgo_workspace to obtain workspace_id; always include that SAME workspace_id in every browser tool call (tabs/new, snapshot, navigate, click, evaluate), even in the same chat. openai/session may rotate between calls. Never use a workspace_id from another agent.',
+   instructions:instructions||'MCP CLVN tab isolation: first call clvn_workspace to obtain workspace_id; always include that SAME workspace_id in every browser tool call (tabs/new, snapshot, navigate, click, evaluate), even in the same chat. openai/session may rotate between calls. Never use a workspace_id from another agent.',
    ttlMs:0,cacheScope:'private',_meta:{[SERVER_META_KEY]:serverInfo}};
 }
 export function stripModernParams(data){

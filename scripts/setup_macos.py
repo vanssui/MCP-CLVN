@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""First-run launchd installer for McpGo, never affects a different installation.
+"""First-run launchd installer for CLVN, never affects a different installation.
 
 Usage: python3 scripts/setup_macos.py --check | --install
 No root privileges, no network downloads, no implicit removal of user data.
@@ -36,7 +36,7 @@ def render(template: Path, node: str) -> dict:
     data = plistlib.loads(template.read_bytes())
     def replace(value):
         if isinstance(value, str):
-            return (value.replace("__MCPGO_ROOT__", str(ROOT))
+            return (value.replace("__CLVN_ROOT__", str(ROOT))
                          .replace("__HOME__", str(HOME))
                          .replace("__NODE_BIN__", node))
         if isinstance(value, dict):
@@ -60,7 +60,7 @@ def render(template: Path, node: str) -> dict:
     tunnel = ROOT / "vendor/tunnel/bin/tunnel-client"
     if tunnel.is_file():
         env["MCPGO_TUNNEL_CLIENT"] = str(tunnel)
-    unresolved = ("__MCPGO_ROOT__", "__HOME__", "__NODE_BIN__")
+    unresolved = ("__CLVN_ROOT__", "__HOME__", "__NODE_BIN__")
     if any(marker in x for x in data["ProgramArguments"] for marker in unresolved):
         raise RuntimeError(f"Unresolved plist placeholder: {template.name}")
     return data
@@ -102,7 +102,7 @@ def check() -> tuple[bool, list[str]]:
         if script.is_symlink() or not script.is_file() or not source.is_file():
             problems.append("Unsafe terminal tunnel script; refusing replacement.")
         elif script.read_bytes() != source.read_bytes():
-            # A previously installed version of this same McpGo runtime is
+            # A previously installed version of this same CLVN runtime is
             # expected to differ after an update. The Dashboard's
             # ensureTerminalTunnel() will replace that copy only on an
             # explicit start request. Reject genuinely foreign scripts.
@@ -168,7 +168,7 @@ def install() -> None:
                 print(f"WARNING: {label} bootstrap failed; inspect launchctl and logs.",
                       file=sys.stderr)
     # Upgrade existing installations: retire only a LaunchAgent owned by this
-    # exact McpGo root, never a foreign service at the legacy port.
+    # exact CLVN root, never a foreign service at the legacy port.
     old = AGENTS / "com.chatterminalhub.server.plist"
     owner = installed_owner(old)
     if owner == "this":

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy only allowlisted McpGo source to the local DEV preview/runtime.
+"""Copy only allowlisted CLVN source to the local DEV preview/runtime.
 
 No service reload, LaunchAgent operation, secrets, app installation, Git,
 release images, user jobs or stored configuration is performed here.

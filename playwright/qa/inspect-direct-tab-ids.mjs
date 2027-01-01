@@ -3,9 +3,9 @@ import http from 'node:http';
 import {randomUUID} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {setTimeout as pause} from 'node:timers/promises';
-if(process.env.MCPGO_INSPECT_TAB_IDS!=='1')throw Error('Explicit opt-in required');
-const marker='mcpgo-direct-inspect-'+randomUUID();
-const host=http.createServer((req,res)=>{res.writeHead(200,{'content-type':'text/html','cache-control':'no-store'});res.end('<title>McpGo QA</title>')});
+if(process.env.CLVN_INSPECT_TAB_IDS!=='1')throw Error('Explicit opt-in required');
+const marker='clvn-direct-inspect-'+randomUUID();
+const host=http.createServer((req,res)=>{res.writeHead(200,{'content-type':'text/html','cache-control':'no-store'});res.end('<title>clvn QA</title>')});
 host.listen(0,'127.0.0.1');await new Promise(r=>host.once('listening',r));
 const qaUrl=`http://127.0.0.1:${host.address().port}/${marker}`;
 const endpoint='http://127.0.0.1:8931/mcp';let sid='',id=0,created=false;
@@ -25,7 +25,7 @@ function resultText(r){const all=(r?.result?.content||[]).filter(c=>c.type==='te
 function countByURL(rows,tag){return rows.filter(x=>typeof x.url==='string'&&x.url.includes(tag)).length;}
 const getPages=async()=>JSON.parse(resultText(await tool('browser_run_code_unsafe',{code:'(page) => page.context().pages().map((p,i)=>({i,guid:p._guid,url:p.url()}))'})));
 try{
- await send('initialize',{protocolVersion:'2025-03-26',capabilities:{},clientInfo:{name:'McpGo-Tab-ID-ReadOnly-QA',version:'1'}});
+ await send('initialize',{protocolVersion:'2025-03-26',capabilities:{},clientInfo:{name:'clvn-Tab-ID-ReadOnly-QA',version:'1'}});
  await send('notifications/initialized');
  const before=await getPages();
  const createdResponse=await tool('browser_tabs',{action:'new',url:qaUrl});created=true;

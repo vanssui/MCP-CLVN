@@ -7,14 +7,14 @@
 - Обычный terminal_exec теперь запускается через durable job-worker:
   сервер автоматически назначает job_id/operation_id, сохраняет результат
   и не убивает процесс при потере ответа MCP. В ответе появилось result_ready.
-- mcpgo_recover доступен в обоих терминальных MCP-серверах: последние
+- clvn_recover доступен в обоих терминальных MCP-серверах: последние
   операции, неопределённые заявки после сбоев и заблокированные ресурсы.
   Повторных запусков этот инструмент не делает.
 - request_id опционален. Строгую дедупликацию даёт только повтор с тем же
   request_id; если агент не передал его, первым действием после обрыва
-  должна быть проверка ранее созданных операций через mcpgo_recover.
+  должна быть проверка ранее созданных операций через clvn_recover.
 - resource_key блокирует только один известный конфликтующий ресурс
-  (например deploy:gafus-prod, git:repo-main, release:mcpgo). Простые
+  (например deploy:gafus-prod, git:repo-main, release:clvn). Простые
   прямые Git writes / deploy / publish получают консервативный auto-scope
   внутри Git-репозитория. Сложные команды и произвольные сторонние
   процессы не могут быть классифицированы автоматически.
@@ -49,7 +49,7 @@ job_start(command, request_id)
     ▼
 detached job_worker → zsh (до 4 часов)
     ├── heartbeat каждые 5 секунд
-    ├── progress: [MCPGO_PROGRESS] JSON
+    ├── progress: [CLVN_PROGRESS] JSON
     ├── stdout/stderr, первые 64 MiB каждого потока
     ├── cancel.json → SIGTERM → SIGKILL при необходимости
     └── result.json (контрольные суммы) → terminal status
@@ -57,7 +57,7 @@ detached job_worker → zsh (до 4 часов)
 job_recent → job_watch/job_status → job_result/job_output
 ```
 
-По умолчанию файлы живут в `~/Library/Application Support/ChatTerminalHub/OneShotJobs/`, **не** в Git-репозитории. Тесты изолированы через `MCPGO_JOB_ROOT`.
+По умолчанию файлы живут в `~/Library/Application Support/ChatTerminalHub/OneShotJobs/`, **не** в Git-репозитории. Тесты изолированы через `CLVN_JOB_ROOT`.
 
 ## 3. Idempotency и повторное подключение
 
@@ -87,7 +87,7 @@ ID резервируется атомарным файлом с эксклюз�
 Команда может по желанию печатать однострочный маркер:
 
 ```text
-[MCPGO_PROGRESS] {"percent":42,"stage":"Unit tests"}
+[CLVN_PROGRESS] {"percent":42,"stage":"Unit tests"}
 ```
 
 Worker сохраняет только `percent` (0–100), `stage` (не более 120 символов) и время прогресса. Отсутствие маркеров не означает зависание.
@@ -109,13 +109,13 @@ Worker сохраняет только `percent` (0–100), `stage` (не бол
 Для клиентов, поддерживающих новые заголовки:
 
 ```text
-x-mcpgo-action-id: unique-client-action-identifier
-x-mcpgo-expected-url: https://example.com/exact/page
+x-clvn-action-id: unique-client-action-identifier
+x-clvn-expected-url: https://example.com/exact/page
 ```
 
 При наличии второго заголовка прокси выполняет read-only `browser_evaluate` и подтверждает точный URL **активной вкладки непосредственно перед действием, внутри общей блокировки**. Если адрес отличается или не может быть подтверждён, запись не отправляется (HTTP 409). Между этой проверкой и последующим кликом другие MCP browser-tool calls не выполняются.
 
-Затем журнал `playwright/action-guard.mjs` сохраняет `dispatched` с записью owner-only **до** обращения к браузеру. Повтор `x-mcpgo-action-id` не исполняется (HTTP 409), в том числе после перезапуска прокси. Для readback доступен MCP-tool `mcpgo_action_status({request_id})`.
+Затем журнал `playwright/action-guard.mjs` сохраняет `dispatched` с записью owner-only **до** обращения к браузеру. Повтор `x-clvn-action-id` не исполняется (HTTP 409), в том числе после перезапуска прокси. Для readback доступен MCP-tool `clvn_action_status({request_id})`.
 
 | Receipt | Интерпретация |
 |---|---|
@@ -125,7 +125,7 @@ x-mcpgo-expected-url: https://example.com/exact/page
 | unknown | Ответ потерян; побочный эффект возможен, повтор запрещён |
 | conflict | Тот же ID использован с другими аргументами |
 
-В journal сохраняются **только имя инструмента, хеш ID, SHA-256 аргументов, время и статусы**, не сами URL, пароли, DOM, скриншоты или тексты сообщений. Хранилище `~/Library/Application Support/McpGo/browser-actions/`. Для тестов: `MCPGO_ACTION_ROOT`.
+В journal сохраняются **только имя инструмента, хеш ID, SHA-256 аргументов, время и статусы**, не сами URL, пароли, DOM, скриншоты или тексты сообщений. Хранилище `<APP_DATA>/browser-actions/`. Для тестов: `CLVN_ACTION_ROOT`.
 
 **Защита от повторов действует лишь для вызовов со стабильным action ID.** Обычные browser-tools без этого заголовка остаются разрешены и не становятся exactly-once.
 
@@ -156,7 +156,7 @@ python3 -m unittest discover -s tests -v
 python3 -m unittest discover -s messaging/tests -v
 ```
 
-Тесты запускают отдельный MCP-сервер на случайном локальном порту, используют временные `MCPGO_JOB_ROOT` и `MCPGO_ACTION_ROOT`, а для браузера — fake backend. Рабочие ChatGPT-разговоры и туннели в интеграционных тестах **не используются**.
+Тесты запускают отдельный MCP-сервер на случайном локальном порту, используют временные `CLVN_JOB_ROOT` и `CLVN_ACTION_ROOT`, а для браузера — fake backend. Рабочие ChatGPT-разговоры и туннели в интеграционных тестах **не используются**.
 
 Тестируются crash-safe idempotency, запрет повторной отправки, cancel с подтверждением, heartbeat, progress, output pagination, long-poll, JSON-RPC routes, сериализация Chrome-действий, восстановление отсутствующего ответа и проверка URL активной вкладки.
 
@@ -196,3 +196,5 @@ Guarded browser_evaluate совмещает последнюю проверку 
 Тесты node --test autosend/tests/*.test.mjs включают
 сценарий 6 -> 5 реплик с одинаковым текстом и негативные
 проверки против ложных подтверждений.
+
+`<APP_DATA>` — каталог данных текущей установки. В приложении открой «… → Папка MCP» и перейди на уровень выше.

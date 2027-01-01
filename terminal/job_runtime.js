@@ -153,7 +153,7 @@ function startJob(args){
  for(const name of ['stdout.log','stderr.log'])fs.writeFileSync(path.join(folder,name),'',{mode:0o600,flag:'wx'});
  const child=spawn(process.execPath,[WORKER,job_id],{
    cwd:__dirname,detached:true,stdio:'ignore',
-   env:{...platform.childEnv(),MCPGO_JOB_ROOT:ROOT}
+   env:{...platform.childEnv(),CLVN_JOB_ROOT:ROOT}
  });
  child.on('error',e=>{
   try {
@@ -313,15 +313,15 @@ function logs(args){
    note:'Shows last requested lines/characters only. Use job_status for definitive exit_code.'};
 }
 const tools=[
- {name:'mcpgo_recover',description:'FIRST read-only tool after MCP reconnect or lost response. Lists recent persistent operations and currently locked resources, without rerunning ANY command. Use job_status or job_logs to inspect an existing operation.',inputSchema:{type:'object',properties:{limit:{type:'integer',minimum:1,maximum:30}},additionalProperties:false}},
+ {name:'clvn_recover',description:'FIRST read-only tool after MCP reconnect or lost response. Lists recent persistent operations and currently locked resources, without rerunning ANY command. Use job_status or job_logs to inspect an existing operation.',inputSchema:{type:'object',properties:{limit:{type:'integer',minimum:1,maximum:30}},additionalProperties:false}},
  {name:'resource_lock_status',description:'Read-only inspect a known resource_key or list locks. Locks only apply to explicitly labeled MCP CLVN jobs; never releases a running or uncertain operation.',inputSchema:{type:'object',properties:{resource_key:{type:'string'},limit:{type:'integer',minimum:1,maximum:100}},additionalProperties:false}},
- {name:'job_start',description:'Start a durable detached command (Windows PowerShell or macOS zsh) for long-running tests (up to 4 hours). Each command gets a persistent job_id/operation_id. After disconnection use mcpgo_recover and job_status; NEVER rerun an uncertain operation. Use optional request_id for exact idempotency and resource_key only for known conflicting resources. Four independent tasks can run concurrently.',
+ {name:'job_start',description:'Start a durable detached command (Windows PowerShell or macOS zsh) for long-running tests (up to 4 hours). Each command gets a persistent job_id/operation_id. After disconnection use clvn_recover and job_status; NEVER rerun an uncertain operation. Use optional request_id for exact idempotency and resource_key only for known conflicting resources. Four independent tasks can run concurrently.',
  inputSchema:{type:'object',properties:{
  command:{type:'string',description:'Noninteractive command (PowerShell on Windows, zsh on macOS)'},
  cwd:{type:'string',description:'Absolute cwd; use an existing absolute directory under your control'},
  timeout_ms:{type:'integer',minimum:1000,maximum:14400000,description:'Max runtime in ms; default 1200000 (20 minutes)'},
- request_id:{type:'string',minLength:8,maxLength:128,description:'Optional stable client-generated key. Repeating same key never executes again; if omitted, recover generated job_id via mcpgo_recover before reissuing.'},
- resource_key:{type:'string',description:'Optional lock label for known conflicting operations, e.g. deploy:gafus-prod, git:repo-main, release:mcpgo. Direct simple Git writes/deploys are conservatively auto-classified; arbitrary shell scripts cannot be reliably classified.'}
+ request_id:{type:'string',minLength:8,maxLength:128,description:'Optional stable client-generated key. Repeating same key never executes again; if omitted, recover generated job_id via clvn_recover before reissuing.'},
+ resource_key:{type:'string',description:'Optional lock label for known conflicting operations, e.g. deploy:gafus-prod, git:repo-main, release:clvn. Direct simple Git writes/deploys are conservatively auto-classified; arbitrary shell scripts cannot be reliably classified.'}
  },required:['command'],additionalProperties:false}},
  {name:'job_recent',description:'Read-only recovery of up to 30 most recently updated jobs after a ChatGPT response disconnect. Returns opaque job_id, status, heartbeat/exit metadata only. Never reruns a command or exposes command text/log contents.',
  inputSchema:{type:'object',properties:{limit:{type:'integer',minimum:1,maximum:30,description:'Max recent jobs; default 10'}},additionalProperties:false}},

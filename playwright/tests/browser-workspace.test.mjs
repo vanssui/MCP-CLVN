@@ -35,7 +35,7 @@ test('workspace recovery is explicit, cannot hijack a stable header or occupied 
 });
 test('reconnected transport rebinds only its own session, stable identity is immutable',()=>{
  const scopes=new AgentScopeRegistry();
- const a=scopes.create(), b=scopes.create(), fixed=scopes.create({'x-mcpgo-conversation-id':'fixed-chat'});
+ const a=scopes.create(), b=scopes.create(), fixed=scopes.create({'x-clvn-conversation-id':'fixed-chat'});
  assert.equal(scopes.adoptWorkspace({'mcp-session-id':b.sessionId},a.agent).mode,'workspace');
  assert.equal(scopes.resolve({'mcp-session-id':b.sessionId}).agent,a.agent);
  assert.equal(scopes.adoptWorkspace({'mcp-session-id':fixed.sessionId},a.agent).error,'WORKSPACE_STABLE_SCOPE_CONFLICT');
@@ -67,7 +67,7 @@ test('JSON tool result and strict tool schemas support workspace_id without modi
  const mandatory=withWorkspaceToolSchema(schema,{requireWorkspace:true});
  assert.deepEqual(mandatory.inputSchema.required,['action','workspace_id']);
  assert.deepEqual(withWorkspaceToolSchema(mandatory,{requireWorkspace:true}),mandatory);
- assert.ok(!withWorkspaceToolSchema({name:'mcpgo_workspace',inputSchema:{type:'object',properties:{}}},{requireWorkspace:true}).inputSchema.required?.includes('workspace_id'));
+ assert.ok(!withWorkspaceToolSchema({name:'clvn_workspace',inputSchema:{type:'object',properties:{}}},{requireWorkspace:true}).inputSchema.required?.includes('workspace_id'));
  assert.equal(schema.inputSchema.additionalProperties,false);
  assert.deepEqual(withWorkspaceToolSchema(schema),schema);
  const schemaWithOutput=withWorkspaceToolSchema({name:'browser_snapshot',

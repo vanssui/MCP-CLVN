@@ -62,7 +62,7 @@ const start=async srv=>{srv.listen(0,'127.0.0.1');await new Promise(resolve=>srv
 const backendPort=await start(browser);
 const reserved=http.createServer(),proxyPort=await start(reserved);await new Promise(resolve=>reserved.close(resolve));
 const proxy=spawn(process.execPath,[proxyFile,'shared'],{env:{...process.env,
- MCPGO_PROXY_PORT:String(proxyPort),MCPGO_BACKEND_PORT:String(backendPort)},stdio:['ignore','pipe','pipe']});
+ CLVN_PROXY_PORT:String(proxyPort),CLVN_BACKEND_PORT:String(backendPort)},stdio:['ignore','pipe','pipe']});
 let stderr='';proxy.stderr.on('data',b=>stderr+=b.toString());
 after(async()=>{proxy.kill('SIGTERM');await new Promise(resolve=>browser.close(resolve));});
 const url=`http://127.0.0.1:${proxyPort}/mcp`;
@@ -126,12 +126,12 @@ test('tools/list returns a stable private cacheable catalog without a public ses
  const list=await a.send('tools/list');expectModern(list);
  assert.equal(list.result.result.cacheScope,'private');assert.equal(list.result.result.ttlMs,0);
  assert.ok(upstreamInitializes>=1);
- assert.ok(list.result.result.tools.some(t=>t.name==='mcpgo_workspace'));
+ assert.ok(list.result.result.tools.some(t=>t.name==='clvn_workspace'));
  assert.ok(!list.result.result.tools.some(t=>t.name==='browser_run_code_unsafe'));
  assert.equal(list.result.result.tools.find(t=>t.name==='browser_click').inputSchema.properties.workspace_id.type,'string');
  assert.ok(list.result.result.tools.find(t=>t.name==='browser_click').inputSchema.required.includes('workspace_id'));
  assert.ok(list.result.result.tools.find(t=>t.name==='browser_snapshot').inputSchema.required.includes('workspace_id'));
- assert.ok(!list.result.result.tools.find(t=>t.name==='mcpgo_workspace').inputSchema.required?.includes('workspace_id'));
+ assert.ok(!list.result.result.tools.find(t=>t.name==='clvn_workspace').inputSchema.required?.includes('workspace_id'));
  const second=await a.send('tools/list');expectModern(second);
  assert.deepEqual(list.result.result.tools,second.result.result.tools,'catalog order deterministic');
 });
@@ -141,7 +141,7 @@ test('three concurrent sessions share ONE Chrome and isolate three browser works
  const ws=[];
  for(let i=0;i<clients.length;i++){
   const c=clients[i];
-  const bootstrap=await c.tool('mcpgo_workspace');expectModern(bootstrap);
+  const bootstrap=await c.tool('clvn_workspace');expectModern(bootstrap);
   const id=bootstrap.result.result.structuredContent.workspace_id;
   const created=await c.tool('browser_tabs',{action:'new',workspace_id:id});expectModern(created);
   ws.push(created.result.result.structuredContent.workspace_id);
@@ -159,18 +159,18 @@ test('three concurrent sessions share ONE Chrome and isolate three browser works
  assert.equal(invalid.status,409);
  assert.match(invalid.body,/WORKSPACE_CURRENT_AGENT_HAS_TABS/);
  const fresh=client('chat-A');
- const restored=await fresh.tool('mcpgo_workspace',{workspace_id:ws[0]});expectModern(restored);
+ const restored=await fresh.tool('clvn_workspace',{workspace_id:ws[0]});expectModern(restored);
  assert.equal(payload(restored).workspace_id,ws[0]);
  for(let i=0;i<clients.length;i++){
-  const listed=await clients[i].tool('mcpgo_tab_handle',{action:'list',workspace_id:ws[i]});expectModern(listed);
+  const listed=await clients[i].tool('clvn_tab_handle',{action:'list',workspace_id:ws[i]});expectModern(listed);
   const owned=payload(listed).owned;
   assert.equal(owned.length,1);
-  const closed=await clients[i].tool('mcpgo_tab_action',{action:'close',tab_id:owned[0],workspace_id:ws[i]});expectModern(closed);
+  const closed=await clients[i].tool('clvn_tab_action',{action:'close',tab_id:owned[0],workspace_id:ws[i]});expectModern(closed);
  }
 });
 test('rotating OpenAI per-request session cannot steal ownership; one workspace survives 20 operations',async()=>{
  const a=client('session-rotated-0001');
- const bootstrap=await a.tool('mcpgo_workspace');expectModern(bootstrap);
+ const bootstrap=await a.tool('clvn_workspace');expectModern(bootstrap);
  const workspaceId=bootstrap.result.result.structuredContent.workspace_id;
  const created=await a.tool('browser_tabs',{action:'new',url:'https://owned-session.example',workspace_id:workspaceId});
  expectModern(created);
@@ -187,7 +187,7 @@ test('rotating OpenAI per-request session cannot steal ownership; one workspace 
    assert.equal(value.result.result.structuredContent.workspace_id,workspaceId);
  }
  const separate=client('independent-client-session');
- const separateWs=(await separate.tool('mcpgo_workspace')).result.result.structuredContent.workspace_id;
+ const separateWs=(await separate.tool('clvn_workspace')).result.result.structuredContent.workspace_id;
  assert.notEqual(separateWs,workspaceId);
  const denied=await separate.tool('browser_snapshot',{workspace_id:separateWs});
  assert.equal(denied.status,409,'separate agent cannot act on first agent tab');
@@ -196,22 +196,22 @@ test('rotating OpenAI per-request session cannot steal ownership; one workspace 
  assert.match(denied.body,/requester_scope=[a-f0-9]{10}/);
  assert.doesNotMatch(denied.body,/https:\/\/owned-session/);
  const recovered=await a.tool('browser_snapshot',{workspace_id:workspaceId});expectModern(recovered);
- const handles=payload(await a.tool('mcpgo_tab_handle',{action:'list',workspace_id:workspaceId}));
+ const handles=payload(await a.tool('clvn_tab_handle',{action:'list',workspace_id:workspaceId}));
  assert.equal(handles.owned.length,1);
- const closed=await a.tool('mcpgo_tab_action',{action:'close',tab_id:handles.owned[0],workspace_id:workspaceId});
+ const closed=await a.tool('clvn_tab_action',{action:'close',tab_id:handles.owned[0],workspace_id:workspaceId});
  expectModern(closed);
 });
 test('without trusted conversation metadata, model must first request and reuse workspace_id',async()=>{
  const anonymous=client();
  const blocked=await anonymous.tool('browser_tabs',{action:'new'});
  assert.equal(blocked.status,409);assert.match(blocked.body,/WORKSPACE_ID_REQUIRED/);
- const workspace=await anonymous.tool('mcpgo_workspace');expectModern(workspace);
+ const workspace=await anonymous.tool('clvn_workspace');expectModern(workspace);
  const handle=workspace.result.result.structuredContent.workspace_id;
  const second=await anonymous.tool('browser_tabs',{action:'new',workspace_id:handle});expectModern(second);
  assert.equal(second.result.result.structuredContent.workspace_id,handle);
- const list=await anonymous.tool('mcpgo_tab_handle',{action:'list',workspace_id:handle});expectModern(list);
+ const list=await anonymous.tool('clvn_tab_handle',{action:'list',workspace_id:handle});expectModern(list);
  const tabId=payload(list).owned.at(-1);
- const closed=await anonymous.tool('mcpgo_tab_action',{action:'close',tab_id:tabId,workspace_id:handle});expectModern(closed);
+ const closed=await anonymous.tool('clvn_tab_action',{action:'close',tab_id:tabId,workspace_id:handle});expectModern(closed);
 });
 test('wrong modern version and HTTP routing headers fail closed',async()=>{
  const a=client('valid');

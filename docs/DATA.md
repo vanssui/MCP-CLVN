@@ -54,7 +54,7 @@ source.close()
 
 ## 4. AutoSend JSON
 
-`autosend/core.mjs`: `stateFile` может задаваться `MCPHUB_AUTOSEND_STATE`, по умолчанию используется `~/Library/Application Support/McpGo/AutoSend/tasks.json`. Каталог создаётся owner-only; записи производятся через новый temporary file и атомарный rename.
+`autosend/core.mjs`: `stateFile` может задаваться `MCPHUB_AUTOSEND_STATE`, по умолчанию используется `<APP_DATA>/AutoSend/tasks.json`. Каталог создаётся owner-only; записи производятся через новый temporary file и атомарный rename.
 
 Формат имеет `version=1`, массивы `tasks` и `attempts`. В task сохраняются: ID, URL, текст сообщения, интервал, enabled/status, timestamps, delivery_count, last_error и вспомогательное состояние. При boot `markUnknownOnBoot` не превращает прерванное потенциально отправленное сообщение в новую попытку.
 
@@ -104,3 +104,5 @@ source.close()
 Нет утверждённой единой политики сроков хранения для всех PTY/job logs, Chrome artifacts, Messaging DB, AutoSend state и backup. Это **незакрытое требование** перед публичным релизом. Нужно документировать сроки, автоматическую очистку, экспорт/удаление и пользовательские настройки.
 
 См. [SECURITY.md](SECURITY.md), [MESSAGING.md](MESSAGING.md), [AUTOSEND.md](AUTOSEND.md), [OPERATIONS.md](OPERATIONS.md).
+
+`<APP_DATA>` — каталог данных текущей установки. В приложении открой «… → Папка MCP» и перейди на уровень выше.

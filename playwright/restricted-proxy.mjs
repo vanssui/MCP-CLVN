@@ -16,10 +16,10 @@ if (MODE !== 'shared') throw Error('Only the official Playwright Extension share
 // ChatGPT's existing installed MCP CLVN Browser plugin still invokes the 2025
 // envelope (verified with a real browser_tabs tool, not a synthetic client).
 // Temporarily negotiate both wire protocols until the existing plugin is
-// refreshed. New clients get 2026; MCPGO_DISABLE_LEGACY=1 cuts over strictly.
-const LEGACY_TEST_MODE=process.env.NODE_ENV==='test' && process.env.MCPGO_LEGACY_TEST_ONLY==='1';
-const LEGACY_COMPAT=LEGACY_TEST_MODE||process.env.MCPGO_DISABLE_LEGACY!=='1';
-const [LISTEN_PORT,BACKEND_PORT] = [Number(process.env.MCPGO_PROXY_PORT||8940),Number(process.env.MCPGO_BACKEND_PORT||8931)];
+// refreshed. New clients get 2026; CLVN_DISABLE_LEGACY=1 cuts over strictly.
+const LEGACY_TEST_MODE=process.env.NODE_ENV==='test' && process.env.CLVN_LEGACY_TEST_ONLY==='1';
+const LEGACY_COMPAT=LEGACY_TEST_MODE||process.env.CLVN_DISABLE_LEGACY!=='1';
+const [LISTEN_PORT,BACKEND_PORT] = [Number(process.env.CLVN_PROXY_PORT||8940),Number(process.env.CLVN_BACKEND_PORT||8931)];
 const MAX_BODY = 1024 * 1024;
 const MAX_RESPONSE = 8 * 1024 * 1024;
 // Reuse one backend MCP session for all short-lived client connections.
@@ -55,9 +55,9 @@ const observedWireCalls={modern:0,legacy:0};
 const sessionInfo=()=>({...browserSession.status(),...agentTabs.status(),...agentScopes.status(),...workspaces.status(),browserQueue:browserQueueStatus(),
   publicProtocol:MODERN_PROTOCOL,legacyExternal:LEGACY_COMPAT,
   observedWireCalls:{...observedWireCalls}});
-const BACKEND_INIT={jsonrpc:'2.0',id:'mcpgo-private-backend-init',method:'initialize',
+const BACKEND_INIT={jsonrpc:'2.0',id:'clvn-private-backend-init',method:'initialize',
   params:{protocolVersion:'2025-03-26',capabilities:{},clientInfo:{name:SHARED_CLIENT,version:'1.0.0'}}};
-const LOCAL_TOOL_NAMES=new Set(['mcpgo_workspace','mcpgo_agent_status','mcpgo_browser_status','mcpgo_action_status']);
+const LOCAL_TOOL_NAMES=new Set(['clvn_workspace','clvn_agent_status','clvn_browser_status','clvn_action_status']);
 let backendNotifiedSid=null,privateReadyInFlight=null;
 async function ensurePrivatePlaywright(){
   await ensureValidInitialize(BACKEND_INIT,'2025-03-26');
@@ -80,7 +80,7 @@ async function ensurePrivatePlaywright(){
 // kept timed-out/closed callers in the queue, starving AutoSend for minutes.
 const BROWSER_QUEUE_MAX=16;
 const BROWSER_QUEUE_WAIT_MS=process.env.NODE_ENV==='test'?
- Number(process.env.MCPGO_TEST_QUEUE_WAIT_MS||12000):12000;
+ Number(process.env.CLVN_TEST_QUEUE_WAIT_MS||12000):12000;
 let browserLockHeld=false,browserLockStartedAt=0;
 const browserWaiters=[];
 function browserQueueStatus(){
@@ -266,32 +266,32 @@ const rewriteJsonRpcId = (raw,id) => {
 };
 
 const WORKSPACE_TOOL={
-  name:'mcpgo_workspace',
+  name:'clvn_workspace',
   description:'Get or resume the current MCP CLVN browser workspace. Reuse workspace_id from a previous browser tool result when ChatGPT starts a fresh MCP session. An explicit workspace ID is a recovery locator, NOT a substitute for MCP authorization.',
   inputSchema:{type:'object',properties:{workspace_id:{type:'string',description:'Optional workspace_id from a prior browser result to resume the same tabs.'}},additionalProperties:false}
 };
 const TAB_LEASE_TOOL={
-  name:'mcpgo_tab_lease',
-  description:'Cooperative tab ownership for local multi-agent clients. Requires x-mcpgo-agent-id header: action claim, release or inspect. The browser is contacted only on explicit claim. Not a security boundary against a malicious local client.',
+  name:'clvn_tab_lease',
+  description:'Cooperative tab ownership for local multi-agent clients. Requires x-clvn-agent-id header: action claim, release or inspect. The browser is contacted only on explicit claim. Not a security boundary against a malicious local client.',
   inputSchema:{type:'object',properties:{
     action:{type:'string',enum:['claim','release','inspect']},
     index:{type:'integer',minimum:0}
   },required:['action'],additionalProperties:false}
 };
 const AGENT_SCOPE_STATUS_TOOL={
-  name:'mcpgo_agent_status',
+  name:'clvn_agent_status',
   description:'Read-only status of the current client scope: legacy, MCP transport session, or stable external conversation. Does not open Chrome or disclose IDs, URLs, tokens or other agents.',
   inputSchema:{type:'object',properties:{},additionalProperties:false}
 };
 const STABLE_TAB_ACTION_TOOL={
-  name:'mcpgo_tab_action',
+  name:'clvn_tab_action',
   description:'Select or close an identified browser tab using an opaque tab_id, not a stale numeric index. The proxy resolves and checks ownership against a fresh Chrome tabs list under the browser lock. Works with Chrome and Edge on macOS/Windows.',
   inputSchema:{type:'object',properties:{
     action:{type:'string',enum:['select','close']},tab_id:{type:'string'}
   },required:['action','tab_id'],additionalProperties:false}
 };
 const TAB_HANDLE_TOOL={
-  name:'mcpgo_tab_handle',
+  name:'clvn_tab_handle',
   description:'Return opaque tab IDs safe across numeric index changes when URL identity is unique. Use action list, claim, resolve, or release. For ambiguous duplicate URLs refuse rather than operate on another tab.',
   inputSchema:{type:'object',properties:{
     action:{type:'string',enum:['list','claim','resolve','release']},
@@ -299,7 +299,7 @@ const TAB_HANDLE_TOOL={
   },required:['action'],additionalProperties:false}
 };
 const SESSION_STATUS_TOOL={
-  name:'mcpgo_browser_status',
+  name:'clvn_browser_status',
   description:'Read-only MCP CLVN browser session diagnostics. Never contacts Chrome, creates tabs, or opens a Playwright extension connection. Browser state is last observed by a real tool, not a background probe.',
   inputSchema:{type:'object',properties:{},additionalProperties:false}
 };
@@ -400,7 +400,7 @@ async function tabSnapshot(headers,{track=true}={}){
   browserSession.beforeBrowserCall();
   let response;
   try{
-    response=await upstreamRequest({jsonrpc:'2.0',id:'mcpgo-tab-lease-read',
+    response=await upstreamRequest({jsonrpc:'2.0',id:'clvn-tab-lease-read',
       method:'tools/call',params:{name:'browser_tabs',arguments:{action:'list'}}},headers,'POST',12000);
     browserSession.recordBrowserResult(response);
   }catch(e){browserSession.recordBrowserResult({status:503});throw e;}
@@ -425,7 +425,7 @@ const sendLocalTool=(res,id,value,clientSid=sharedSessionId,workspaceId=null)=>{
   res.end(body);
 };
 async function verifyActiveUrl(headers,expected){
- const answer=await upstreamRequest({jsonrpc:'2.0',id:'mcpgo-scope-check',method:'tools/call',
+ const answer=await upstreamRequest({jsonrpc:'2.0',id:'clvn-scope-check',method:'tools/call',
   params:{name:'browser_evaluate',arguments:{function:'() => ({url: location.href})'}}},headers,'POST',12000);
  const active=parseActiveUrl(answer);
  return active===expected||sameChatGPTConversation(active,expected);
@@ -438,7 +438,7 @@ const server = http.createServer(async (req,res) => {
   // MCP rejects navigation to about:blank#... and cannot distinguish several
   // about:blank tabs by URL. This loopback page works on macOS and Windows,
   // leaks no credentials and runs no scripts or remote requests.
-  if(req.method==='GET' && /^\/mcpgo-blank\/[a-f0-9-]{36}$/.test(req.url)){
+  if(req.method==='GET' && /^\/clvn-blank\/[a-f0-9-]{36}$/.test(req.url)){
     res.writeHead(200,{'content-type':'text/html; charset=utf-8',
       'cache-control':'no-store','content-security-policy':"default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
       'x-content-type-options':'nosniff','referrer-policy':'no-referrer'});
@@ -497,13 +497,24 @@ const server = http.createServer(async (req,res) => {
         return res.end(result);
       }
     }
+    // Clients can cache the old tool catalog. Normalize only known aliases, after protocol validation.
+    if(data?.method==='tools/call' && typeof data.params?.name==='string' &&
+       /^mcpgo_(workspace|tab_handle|tab_action|tab_lease|browser_status|agent_status|action_status)$/.test(data.params.name))
+      data.params.name=data.params.name.replace(/^mcpgo_/,'clvn_');
+    for(const suffix of ['agent-id','conversation-id','action-id','expected-url']){
+      const previous=req.headers['x-mcpgo-'+suffix], next='x-clvn-'+suffix;
+      if(previous===undefined)continue;
+      if(req.headers[next]!==undefined && req.headers[next]!==previous)
+        return error(res,400,'Conflicting compatibility headers',data?.id??null);
+      req.headers[next]=previous;
+    }
     // Transport identities are generated per downstream MCP session. A stable
     // externally supplied agent/conversation ID survives reconnects; never
     // guess a user chat from clientInfo.name (multiple chats share that name).
-    const hint=req.headers['x-mcpgo-agent-id']??req.headers['x-mcpgo-conversation-id'];
+    const hint=req.headers['x-clvn-agent-id']??req.headers['x-clvn-conversation-id'];
     if(hint!==undefined&&!validScopeHint(hint))return error(res,400,'Invalid agent/conversation scope',data?.id??null);
-    if(req.headers['x-mcpgo-agent-id']&&req.headers['x-mcpgo-conversation-id']&&
-       req.headers['x-mcpgo-agent-id']!==req.headers['x-mcpgo-conversation-id'])
+    if(req.headers['x-clvn-agent-id']&&req.headers['x-clvn-conversation-id']&&
+       req.headers['x-clvn-agent-id']!==req.headers['x-clvn-conversation-id'])
       return error(res,409,'AGENT_IDENTITY_CONFLICT',data?.id??null);
     // A fresh ChatGPT connection may share an upstream Chrome session, but
     // we must verify it actually still exists before advertising readiness.
@@ -529,18 +540,18 @@ const server = http.createServer(async (req,res) => {
       const hint=normalizedConversationHint(req.headers,data?.params?._meta);
       if(hint){
         // openai/session may be per-request, not per ChatGPT conversation.
-        // Only an explicit x-mcpgo-* header is an immutable stable scope.
-        const explicitStable=!!(req.headers['x-mcpgo-agent-id']||
-          req.headers['x-mcpgo-conversation-id']);
+        // Only an explicit x-clvn-* header is an immutable stable scope.
+        const explicitStable=!!(req.headers['x-clvn-agent-id']||
+          req.headers['x-clvn-conversation-id']);
         const scopeHeaders={...req.headers,
-          'x-mcpgo-conversation-id':req.headers['x-mcpgo-conversation-id']||hint};
+          'x-clvn-conversation-id':req.headers['x-clvn-conversation-id']||hint};
         scope=agentScopes.resolve(scopeHeaders);
         if(!explicitStable&&!scope.error)scope={...scope,mode:'observed'};
       }else{
         const requested=data?.params?.arguments?.workspace_id;
         const known=requested?workspaces.lookup(requested):null;
         scope=known?{agent:known.agent,mode:'workspace',sessionId:null}
-          : data?.params?.name==='mcpgo_workspace'&&!requested
+          : data?.params?.name==='clvn_workspace'&&!requested
             ?{agent:'agent-'+randomUUID(),mode:'workspace',sessionId:null}
             :{agent:null,mode:'stateless',sessionId:null};
       }
@@ -554,14 +565,14 @@ const server = http.createServer(async (req,res) => {
         ? {agent:null,mode:'legacy',sessionId:null}
         : agentScopes.resolve(req.headers);
     }
-    if(scope.error)return scope.error==='MCPGO_SESSION_EXPIRED'
+    if(scope.error)return scope.error==='CLVN_SESSION_EXPIRED'
       ? error(res,404,'Session not found',data?.id??null)
       : error(res,409,scope.error,data?.id??null);
     const clientSid=res.mcpModern?null:(scope.sessionId||sharedSessionId);
     if(!sharedSessionId&&!res.mcpModern)return error(res,503,'MCP session not initialized');
     if(res.mcpModern&&data.method==='tools/call'&&!scope.agent&&
-       !['mcpgo_browser_status','mcpgo_action_status'].includes(data.params.name))
-      return error(res,409,'WORKSPACE_ID_REQUIRED: call mcpgo_workspace first and reuse workspace_id',data.id);
+       !['clvn_browser_status','clvn_action_status'].includes(data.params.name))
+      return error(res,409,'WORKSPACE_ID_REQUIRED: call clvn_workspace first and reuse workspace_id',data.id);
     const isToolRequest=req.method==='POST'&&data?.method==='tools/call';
     let workspaceId=null,workspaceWasResumed=false;
     if(isToolRequest){
@@ -575,8 +586,8 @@ const server = http.createServer(async (req,res) => {
       // The agent must carry its workspace capability across all tool calls.
       if(res.mcpModern&&scope.mode==='observed'&&!requested&&
          data.params?.name!==WORKSPACE_TOOL.name&&
-         !['mcpgo_browser_status','mcpgo_action_status'].includes(data.params?.name))
-        return error(res,409,'WORKSPACE_ID_REQUIRED: openai/session is not a stable conversation identity; call mcpgo_workspace once and pass workspace_id in every subsequent browser tool call',data.id);
+         !['clvn_browser_status','clvn_action_status'].includes(data.params?.name))
+        return error(res,409,'WORKSPACE_ID_REQUIRED: openai/session is not a stable conversation identity; call clvn_workspace once and pass workspace_id in every subsequent browser tool call',data.id);
       const result=workspaces.resolve(scope.agent,scope.mode,requested,
         {hasOwnedTabs:!!scope.agent&&agentTabs.owned(scope.agent).length>0});
       if(result.error)return error(res,409,result.error,data?.id??null);
@@ -642,7 +653,7 @@ const server = http.createServer(async (req,res) => {
      const {workspace_id:_workspaceHandle,...args}=data?.params?.arguments||{};
      const agent=scope.agent;
      const mutating=isBrowserCall&&isMutatingTool(name,args);
-     const actionId=req.headers['x-mcpgo-action-id'];
+     const actionId=req.headers['x-clvn-action-id'];
      if(actionId && !mutating)return error(res,400,'Action ID is only valid for a modifying browser tool',data?.id??null);
     const oldSession=sharedSessionId;
     const headers={'mcp-session-id':oldSession,'mcp-protocol-version':initVersion};
@@ -669,7 +680,7 @@ const server = http.createServer(async (req,res) => {
       }catch(e){return error(res,503,e instanceof BrowserReconnectError?e.code:'Tab handle inspection failed',data?.id??null);}
     }
     if(isTabLeaseCall){
-      if(!agent)return error(res,400,'Tab lease requires x-mcpgo-agent-id',data?.id??null);
+      if(!agent)return error(res,400,'Tab lease requires x-clvn-agent-id',data?.id??null);
       const operation=args.action,index=args.index;
       if(operation==='inspect')return sendLocalTool(res,data.id,{
         ...agentTabs.status(),ownedTabIds:agentTabs.owned(agent)},clientSid,workspaceId);
@@ -707,7 +718,7 @@ const server = http.createServer(async (req,res) => {
     if(tabs?.action==='new'&&(!tabs.url||tabs.url==='about:blank')){
       // Populate the blank page URL BEFORE Playwright creates the tab: no
       // follow-up navigate call, no duplicate about:blank target ambiguity.
-      tabs={...tabs,url:`http://127.0.0.1:${LISTEN_PORT}/mcpgo-blank/${randomUUID()}`};
+      tabs={...tabs,url:`http://127.0.0.1:${LISTEN_PORT}/clvn-blank/${randomUUID()}`};
       effectiveArgs=tabs;
       forwardedBody=Buffer.from(JSON.stringify({...dispatchData,params:{...dispatchData.params,
         name:effectiveName,arguments:effectiveArgs}}));
@@ -744,7 +755,7 @@ const server = http.createServer(async (req,res) => {
         // tab under the serialized browser lock. Never guess the ambiguous
         // current tab's identity or send actions to it.
         if(owned && owned.id!==snapshot.currentHandle){
-          const select=await upstreamRequest({jsonrpc:'2.0',id:'mcpgo-agent-select',method:'tools/call',
+          const select=await upstreamRequest({jsonrpc:'2.0',id:'clvn-agent-select',method:'tools/call',
             params:{name:'browser_tabs',arguments:{action:'select',index:owned.index}}},headers,'POST',12000);
           if(select.status!==200)return error(res,503,'Could not restore agent tab',data?.id??null);
           snapshot=await tabSnapshot(headers);
@@ -766,7 +777,7 @@ const server = http.createServer(async (req,res) => {
         preTabIndex=agentTabs.identities.resolve(preTab)?.index??null;
       }catch(e){return error(res,503,e instanceof BrowserReconnectError?e.code:'Agent tab verification unavailable',data?.id??null);}
     }
-    const expected=req.headers['x-mcpgo-expected-url'];
+    const expected=req.headers['x-clvn-expected-url'];
     if(expected){
      if(!mutating||typeof expected!=='string'||expected.length>2048)
       return error(res,400,'Invalid browser action URL guard',data?.id??null);
@@ -784,7 +795,7 @@ const server = http.createServer(async (req,res) => {
       try{receipt=actionGuard.claim(actionId,name,args)}
       catch{return error(res,400,'Invalid browser action ID or receipt store',data?.id??null)}
       if(!receipt.claimed)
-       return error(res,409,'Browser action already dispatched or unknown. Use mcpgo_action_status; never replay.',data?.id??null);
+       return error(res,409,'Browser action already dispatched or unknown. Use clvn_action_status; never replay.',data?.id??null);
      }
     if(isBrowserCall){
       try{browserSession.beforeBrowserCall();}

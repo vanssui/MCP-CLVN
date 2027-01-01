@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const os=require('node:os');
 const path=require('node:path');
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'mcpgo-job-regression-'));
-process.env.MCPGO_JOB_ROOT=root;
+process.env.CLVN_JOB_ROOT=root;
 const jobs=require('../job_runtime.js');
 after(()=>fs.rmSync(root,{recursive:true,force:true}));
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
@@ -41,7 +41,7 @@ test('same key, different command refuses replay',()=>{
  assert.throws(()=>jobs.startJob({command:'true',request_id:'idempotent-000001'}),/REQUEST_ID_CONFLICT/);
 });
 test('progress and live heartbeat are observable before completion',async()=>{
- const script="printf '[MCPGO_PROGRESS] {\"percent\":42,\"stage\":\"running tests\"}\\n'; sleep 2; printf 'complete\\n'";
+ const script="printf '[CLVN_PROGRESS] {\"percent\":42,\"stage\":\"running tests\"}\\n'; sleep 2; printf 'complete\\n'";
  const a=jobs.startJob({command:script,request_id:'progress-000002'});
  const observed=await until(a.job_id,s=>s.progress?.percent===42,4000);
  assert.equal(observed.progress.stage,'running tests');
@@ -67,7 +67,7 @@ test('metadata-only recovery returns job IDs but never command text',()=>{
  const value=jobs.recent({limit:10});
  assert.ok(value.jobs.length>=3);
  assert.ok(value.jobs.every(j=>/^[a-f0-9]{48}$/.test(j.job_id)));
- assert.doesNotMatch(JSON.stringify(value),/sleep 40|printf '\[MCPGO_PROGRESS\]/);
+ assert.doesNotMatch(JSON.stringify(value),/sleep 40|printf '\[CLVN_PROGRESS\]/);
 });
 test('crash between exclusive claim and process spawn fails closed',()=>{
  const request_id='crash-claim-000004';

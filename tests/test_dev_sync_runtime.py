@@ -1,4 +1,4 @@
-"""Isolated tests for code-only McpGo Dev preview synchronization."""
+"""Isolated tests for code-only CLVN Dev preview synchronization."""
 import importlib.util
 import tempfile
 from pathlib import Path

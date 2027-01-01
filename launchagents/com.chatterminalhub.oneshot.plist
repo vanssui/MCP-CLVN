@@ -9,7 +9,7 @@
 	<key>ProgramArguments</key>
 	<array>
 		<string>__NODE_BIN__</string>
-		<string>__MCPGO_ROOT__/terminal/stateless_server.js</string>
+		<string>__CLVN_ROOT__/terminal/stateless_server.js</string>
 	</array>
 	<key>RunAtLoad</key>
 	<true/>
@@ -18,6 +18,6 @@
 	<key>StandardOutPath</key>
 	<string>__HOME__/Library/Logs/McpGo/com.chatterminalhub.oneshot.out.log</string>
 	<key>WorkingDirectory</key>
-	<string>__MCPGO_ROOT__/terminal</string>
+	<string>__CLVN_ROOT__/terminal</string>
 </dict>
 </plist>

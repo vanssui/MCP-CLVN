@@ -25,9 +25,9 @@ UTC time с миллисекундами, attempt (идентификатор п
 platform, event и структурированные details. На Windows добавляются события
 Electron, запуска процессов и ранние этапы NSIS installer (импорт после запуска).
 
-- **macOS:** ~/Library/Application Support/McpGo/Onboarding/Logs/onboarding.log.
+- **macOS:** <APP_DATA>/Onboarding/Logs/onboarding.log.
 - **Windows:** [Electron app.getPath('userData')]/Onboarding/Logs/onboarding.log.
-  Путь совпадает с MCPGO_USER_DATA, передаваемым Windows Python-модулю.
+  Путь совпадает с CLVN_USER_DATA, передаваемым Windows Python-модулю.
 - **Экспорт:** кнопка «Экспорт диагностики» в мастере macOS либо
   «Экспортировать диагностику (.zip)» на Windows. В одном ZIP находятся
   logs/onboarding.log, предыдущие logs/archive/*.log и manifest.json.
@@ -60,7 +60,7 @@ Electron, запуска процессов и ранние этапы NSIS inst
 
 После успешного запуска Terminal или Playwright через Dashboard
 параметр desired сохраняется локально в
-~/Library/Application Support/McpGo/tunnel-recovery-state.json (0600).
+<APP_DATA>/tunnel-recovery-state.json (0600).
 Нажатие «Остановить» отключает контроль. Поле recovery в
 GET /api/status показывает состояние каждого канала.
 
@@ -71,7 +71,7 @@ GET /api/status показывает состояние каждого кана�
 повторяет подключение. После шести неудач срабатывает circuit breaker.
 Состояние браузера, PTY и worker не затрагиваются.
 
-После пропажи ответа агента: mcpgo_recover, затем job_status и
+После пропажи ответа агента: clvn_recover, затем job_status и
 job_result. Не повторять команды с неизвестным результатом.
 
 ## Стандартная диагностика
@@ -199,3 +199,5 @@ checking, sending, verifying. Затем собрать Dev, отдельно п
 реально увиденную реплику. Ручное подтверждение записывается отдельно
 и оставляет расписание выключенным. Это НЕ серверная гарантия
 доставки, а явно указанная пользовательская проверка.
+
+`<APP_DATA>` — каталог данных текущей установки. В приложении открой «… → Папка MCP» и перейди на уровень выше.

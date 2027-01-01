@@ -37,8 +37,8 @@ async function stop(proc){
 test('strict MCP 2026 Browser rejects old initialize but serves discovery without Chrome',async()=>{
  const port=await sparePort();
  const proc=spawn(process.execPath,[join(project,'playwright/restricted-proxy.mjs'),'shared'],{
-  env:{...process.env,MCPGO_DISABLE_LEGACY:'1',MCPGO_PROXY_PORT:String(port),
-    MCPGO_BACKEND_PORT:'1'},stdio:'ignore'});
+  env:{...process.env,CLVN_DISABLE_LEGACY:'1',CLVN_PROXY_PORT:String(port),
+    CLVN_BACKEND_PORT:'1'},stdio:'ignore'});
  try{
   await expectStarted(proc,`http://127.0.0.1:${port}/healthz`);
   const endpoint=`http://127.0.0.1:${port}/mcp`;
@@ -58,9 +58,9 @@ test('strict MCP 2026 Terminal rejects old initialize, modern tools run without 
  const port=await sparePort();
  const config=join(root,'config.json');
  const proc=spawn(process.execPath,[join(project,'terminal/stateless_server.js')],{
-  env:{...process.env,MCPGO_DISABLE_LEGACY:'1',MCPGO_ONESHOT_PORT:String(port),
-   MCPGO_ONESHOT_CONFIG:config,MCPGO_TERMINAL_CONFIG:join(root,'terminal.json'),
-   MCPGO_JOB_ROOT:join(root,'jobs')},stdio:'ignore'});
+  env:{...process.env,CLVN_DISABLE_LEGACY:'1',CLVN_ONESHOT_PORT:String(port),
+   CLVN_ONESHOT_CONFIG:config,CLVN_TERMINAL_CONFIG:join(root,'terminal.json'),
+   CLVN_JOB_ROOT:join(root,'jobs')},stdio:'ignore'});
  try{
   await expectStarted(proc,`http://127.0.0.1:${port}/health`);
   assert.equal(existsSync(config),true);

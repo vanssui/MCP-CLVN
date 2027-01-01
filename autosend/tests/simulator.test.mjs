@@ -130,7 +130,7 @@ test('simulator: event waiter wakes on MutationObserver, then times out without 
  const waiting=buildEventWait({url:url(1),assistantRevision:1,userInsertions:0,timeoutMs:110});
  const timeout=await chat.evaluate(waiting);
  assert.equal(timeout.kind,'timeout');
- assert.equal(chat.context.window.__mcpgoAutoSendObserver.listeners.size,0,
+ assert.equal(chat.context.window.__clvnAutoSendObserver.listeners.size,0,
   'event listeners are cleaned up even after timeout');
 });
 

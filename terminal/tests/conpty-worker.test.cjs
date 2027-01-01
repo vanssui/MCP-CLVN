@@ -13,7 +13,7 @@ test('ConPTY worker keeps macOS-compatible ready/data/exit NDJSON protocol',asyn
   "exports.spawn=()=>({pid:12345,onData(cb){this.data=cb},onExit(cb){this.exit=cb},write(x){this.data(x)},resize(){},kill(){this.exit({exitCode:0})}});\n");
  const worker=path.resolve(__dirname,'../pty_worker_win.js');
  const child=spawn(process.execPath,[worker],{env:{...process.env,
-  MCPGO_NODE_PTY_MODULE:moduleFile,MCPGO_PTY_SHELL:'powershell.exe'},stdio:['pipe','pipe','pipe']});
+  CLVN_NODE_PTY_MODULE:moduleFile,CLVN_PTY_SHELL:'powershell.exe'},stdio:['pipe','pipe','pipe']});
  t.after(()=>{if(child.exitCode===null)child.kill()});
  let output='',lines=[];
  const done=new Promise((resolve,reject)=>{

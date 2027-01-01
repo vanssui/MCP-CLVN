@@ -24,4 +24,6 @@ Terminal tools can run commands with the macOS user's permissions. Playwright us
 
 ### Playwright Extension token (macOS)
 
-In the first-run wizard the Playwright Extension token is submitted to the local onboarding engine over stdin (never process arguments), validated using an isolated read-only MCP trial, and stored owner-only (0600) under `~/Library/Application Support/McpGo/playwright/extension-token`. The live browser is switched only after trial success; failed live verification restores the previous mode and token. Do not paste this token into ChatGPT conversations, issue trackers, or logs.
+In the first-run wizard the Playwright Extension token is submitted to the local onboarding engine over stdin (never process arguments), validated using an isolated read-only MCP trial, and stored owner-only (0600) under `<APP_DATA>/playwright/extension-token`. The live browser is switched only after trial success; failed live verification restores the previous mode and token. Do not paste this token into ChatGPT conversations, issue trackers, or logs.
+
+`<APP_DATA>` — каталог данных текущей установки. В приложении открой «… → Папка MCP» и перейди на уровень выше.

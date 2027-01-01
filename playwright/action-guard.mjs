@@ -3,7 +3,7 @@
  * Records only tool name, fingerprints, status, timestamps: never DOM text,
  * arguments, URLs, screenshots, secrets, or cookies.
  *
- * An explicit x-mcpgo-action-id grants at-most-one DISPATCH ATTEMPT, not
+ * An explicit x-clvn-action-id grants at-most-one DISPATCH ATTEMPT, not
  * exactly-once completion. Unknown outcomes are never automatically replayed.
  */
 import fs from 'node:fs';
@@ -27,7 +27,7 @@ export function actionDigest(tool,args){
  return crypto.createHash('sha256').update(JSON.stringify([tool,args||{}])).digest('hex');
 }
 export class ActionGuard {
- constructor(root=process.env.MCPGO_ACTION_ROOT||DEFAULT_ACTION_ROOT){this.root=root;}
+ constructor(root=process.env.CLVN_ACTION_ROOT||DEFAULT_ACTION_ROOT){this.root=root;}
  filepath(id){
   if(typeof id!=='string'||!ACTION_ID_RE.test(id))throw Error('INVALID_ACTION_ID');
   const hash=crypto.createHash('sha256').update(id).digest('hex');
@@ -88,8 +88,8 @@ export class ActionGuard {
  }
 }
 export const ACTION_STATUS_TOOL={
- name:'mcpgo_action_status',
- description:'Read-only recovery of a durable browser action receipt using its x-mcpgo-action-id. Reports completed/dispatched/unknown without replaying any action; completed means the browser MCP returned a response, not that a site-side write committed.',
+ name:'clvn_action_status',
+ description:'Read-only recovery of a durable browser action receipt using its x-clvn-action-id. Reports completed/dispatched/unknown without replaying any action; completed means the browser MCP returned a response, not that a site-side write committed.',
  inputSchema:{type:'object',properties:{
   request_id:{type:'string',minLength:8,maxLength:128}
  },required:['request_id'],additionalProperties:false}

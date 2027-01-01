@@ -29,7 +29,7 @@ async function send(id, method, params) {
 try {
   const init = await send(1, 'initialize', {
     protocolVersion: '2025-03-26', capabilities: {},
-    clientInfo: { name: 'mcpgo-playwright-smoke', version: '1.0.0' }
+    clientInfo: { name: 'clvn-playwright-smoke', version: '1.0.0' }
   });
   if (!init?.result?.serverInfo) throw Error('MCP initialize response lacks serverInfo');
   console.log('MCP_INITIALIZE=PASS');

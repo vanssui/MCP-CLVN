@@ -38,7 +38,7 @@ _SECRET_VALUES: set[str] = set()
 
 
 def base_dir() -> Path:
-    configured = os.environ.get("MCPGO_USER_DATA", "")
+    configured = os.environ.get("CLVN_USER_DATA", "")
     if configured and Path(configured).is_absolute():
         return Path(configured)
     if sys.platform == "win32":

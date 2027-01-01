@@ -14,7 +14,7 @@ export async function waitForChatMutationInPage(cfg){
  const currentKey=project?'project:'+project[1].toLowerCase()+':'+project[2].toLowerCase():
    direct?'direct:'+direct[1].toLowerCase():null;
  if(!currentKey||currentKey!==cfg.conversationKey)return {kind:'scope_changed'};
- const record=window.__mcpgoAutoSendObserver;
+ const record=window.__clvnAutoSendObserver;
  if(!record||!(record.listeners instanceof Set))
    return {kind:'unavailable'};
  const result=()=>({kind:'changed',assistantRevision:record.revision,

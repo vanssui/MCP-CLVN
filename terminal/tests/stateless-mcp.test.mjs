@@ -15,8 +15,8 @@ const sparePort=()=>new Promise(resolve=>{
 const port=await sparePort();
 const binary=fileURLToPath(new URL('../stateless_server.js',import.meta.url));
 const processMcp=spawn(process.execPath,[binary],{env:{...process.env,
- MCPGO_ONESHOT_PORT:String(port),MCPGO_ONESHOT_CONFIG:config,MCPGO_JOB_ROOT:data,
- MCPGO_TERMINAL_SYNC_WAIT_MS:'750'},
+ CLVN_ONESHOT_PORT:String(port),CLVN_ONESHOT_CONFIG:config,CLVN_JOB_ROOT:data,
+ CLVN_TERMINAL_SYNC_WAIT_MS:'750'},
  stdio:['ignore','pipe','pipe']});
 let stderr='';processMcp.stderr.on('data',b=>stderr+=b.toString().slice(-800));
 for(let i=0;i<70;i++){
@@ -36,7 +36,7 @@ after(async()=>{
 });
 let sequence=0;
 async function tool(method,params={}){
- const wrapped=modernParams(params,'McpGoTests');
+ const wrapped=modernParams(params,'CLVNTests');
  const res=await fetch(endpoint,{method:'POST',headers:modernHeaders(method,wrapped),body:
   JSON.stringify({jsonrpc:'2.0',id:++sequence,method,params:wrapped})});
  const response=await res.json();
@@ -57,7 +57,7 @@ test('Terminal supports modern stateless MCP alongside temporary existing ChatGP
  assert.equal(old.status,200);assert.equal((await old.json()).result.protocolVersion,'2025-06-18');
 });
 test('modern MCP rejects session IDs without touching terminal state',async()=>{
- const params=modernParams({},'McpGoTests');
+ const params=modernParams({},'CLVNTests');
  const response=await fetch(endpoint,{method:'POST',headers:{...modernHeaders('tools/list',params),
   'Mcp-Session-Id':'old-session-id'},body:JSON.stringify({jsonrpc:'2.0',id:456,
   method:'tools/list',params})});
@@ -99,7 +99,7 @@ test('ordinary terminal_exec creates a durable operation ID and can be recovered
   arguments:{command:'printf durable-hello',request_id}});
  assert.equal(repeated.job_id,first.job_id);
  assert.equal(repeated.deduplicated,true);
- const recovery=await tool('tools/call',{name:'mcpgo_recover',arguments:{limit:20}});
+ const recovery=await tool('tools/call',{name:'clvn_recover',arguments:{limit:20}});
  assert.ok(recovery.operations.jobs.some(x=>x.job_id===first.job_id));
  assert.ok(Array.isArray(recovery.resources.locks));
 });
@@ -150,7 +150,7 @@ test('lock contention refuses the second conflicting command but allows independ
  const resource_key='deploy:gafus-prod';
  const first=await tool('tools/call',{name:'job_start',arguments:{
   command:'sleep 2; printf release-done',resource_key,request_id:'deploy-lock-0001'}});
- const blockedParams=modernParams({name:'terminal_exec',arguments:{command:'printf conflict',resource_key}},'McpGoTests');
+ const blockedParams=modernParams({name:'terminal_exec',arguments:{command:'printf conflict',resource_key}},'CLVNTests');
  const blocked=await fetch(endpoint,{method:'POST',headers:modernHeaders('tools/call',blockedParams),
   body:JSON.stringify({jsonrpc:'2.0',id:++sequence,method:'tools/call',params:blockedParams})});
  const blockedPayload=await blocked.json();
@@ -221,16 +221,16 @@ test('interactive PTY and local dashboard use the same MCP HTTP listener',
  assert.equal(occupied.interactive_sessions,1);
  try{
   await tool('tools/call',{name:'terminal_send',arguments:{session_id:created.session_id,
-   session_key:created.session_key,text:'printf \"MCPGO_UNIFIED_%s\" PTY',enter:true}});
+   session_key:created.session_key,text:'printf \"CLVN_UNIFIED_%s\" PTY',enter:true}});
   let output='',since=0;
   for(let i=0;i<50;i++){
    const next=await tool('tools/call',{name:'terminal_read',arguments:{session_id:created.session_id,
     session_key:created.session_key,since}});
    since=next.next;output+=next.text;
-   if(output.includes('MCPGO_UNIFIED_PTY'))break;
+   if(output.includes('CLVN_UNIFIED_PTY'))break;
    await new Promise(resolve=>setTimeout(resolve,100));
   }
-  assert.match(output,/MCPGO_UNIFIED_PTY/);
+  assert.match(output,/CLVN_UNIFIED_PTY/);
   const denied=await tool('tools/call',{name:'terminal_read',arguments:{session_id:created.session_id,
    session_key:'wrong',since:0}}).catch(e=>String(e));
   assert.match(String(denied),/SESSION_NOT_FOUND_OR_FORBIDDEN/);
