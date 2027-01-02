@@ -28,6 +28,7 @@ ACTIONS = {
     'doctor': lambda e,d: e.doctor(d),
     'start-local': lambda e,d: e.start_local(d),
     'chatgpt-instructions': lambda e,d: e.note_chatgpt(d),
+    'login-start': lambda e,d: e.login_start(d),
     'dismiss': lambda e,d: e.dismiss(d),
     'export-diagnostics': lambda e,d: export_zip(d.get('destination', '')),
 }

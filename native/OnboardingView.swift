@@ -134,6 +134,7 @@ private enum WizardBridge {
     @Published var browserDetail = ""
     @Published var chatgptVerified = false
     @Published var localConfigured = false
+    @Published var loginStart = "unavailable"
     @Published var localServicesInstalled = false
     @Published var remoteVerified = false
     @Published var pending = false
@@ -168,6 +169,7 @@ private enum WizardBridge {
                         "verification":6][phase] ?? 0
             }
             localConfigured = data["localConfigured"] as? Bool ?? false
+            loginStart = data["loginStart"] as? String ?? "unavailable"
             localServicesInstalled = data["localServicesInstalled"] as? Bool ?? false
             pending = !(data["pending"] is NSNull) && data["pending"] != nil
             let runtimeProgress = data["runtimeProvision"] as? [String:Any] ?? [:]
@@ -197,7 +199,9 @@ private enum WizardBridge {
         defer { busy = false }
         do {
             let result = try await WizardBridge.perform(action, data)
-            if action == "doctor" {
+            if action == "login-start" {
+                note = L("Сохранено. Изменения вступят в силу при следующем входе в macOS.","Saved. Changes take effect at next macOS login.")
+            } else if action == "doctor" {
                 let checks = result["checks"] as? [String:[String:Any]] ?? [:]
                 note = "Doctor — Terminal: " +
                     ((checks["terminal"]?["ready"] as? Bool == true) ? "OK" : L("нужна настройка","setup required")) +
@@ -1811,7 +1815,7 @@ struct OnboardingView: View {
     private var localStep: some View {
         VStack(alignment:.leading,spacing:13) {
             heading(L("4. Службы macOS","4. macOS services"),L("Только пользовательские LaunchAgents, без sudo.","Only user LaunchAgents are installed."))
-            Text(model.localConfigured ? L("Профили готовы. Можно установить локальные службы.","Profiles ready. Install local services.") :
+            Text(model.localConfigured ? L("Профили готовы. Автозапуск каналов включается на шаге 7.","Profiles ready. Enable auto-start in step 7.") :
                  L("Сначала настройте профили туннелей на предыдущем шаге.","Configure tunnel profiles first."))
                 .foregroundStyle(Palette.muted)
             Label(L("Проверяются конфликты портов и принадлежность каждой службы.","Checking port conflicts and service ownership."),
@@ -2114,7 +2118,18 @@ struct OnboardingView: View {
 
     private var finalStep: some View {
         VStack(alignment:.leading,spacing:13) {
-            heading(L("7. Проверка готовности","7. Verify readiness"),L("Только безопасные read-only MCP-вызовы.","Read-only MCP checks"))
+            heading(L("7. Проверка готовности","7. Verify readiness"),L("Автозапуск и проверка связи","Login settings and connection checks"))
+            HStack {
+                Text(L("При входе в macOS","At macOS login")).font(.headline)
+                Spacer()
+                Button(model.loginStart == "on" ? L("Отключить автозапуск","Disable auto-start") : L("Включить автозапуск","Enable auto-start")) {
+                    Task { await model.perform("login-start", data:["confirmed":true, "enabled":model.loginStart != "on"]) }
+                }.disabled(model.busy || !model.localServicesInstalled || model.loginStart == "unavailable")
+            }
+            Text(model.loginStart == "unavailable" ? L("Сначала установите службы на шаге 4.","Install services in step 4 first.") :
+                L("Оба туннеля, браузер и прокси будут запускаться в фоне без окна приложения и перезапускаться после сбоя. Изменения действуют со следующего входа. Стоп отключает канал до запуска или нового входа.","Auto-start runs both tunnels, browser and proxy in the background and retries after a crash. Changes apply at next login. Stop lasts until Start or the next login."))
+                .font(.system(size:12)).foregroundStyle(Palette.muted).fixedSize(horizontal:false, vertical:true)
+            Divider()
             HStack {
                 Button(L("Проверить локальные MCP","Check local MCP services")) {
                     Task { await model.perform("verify-local") }

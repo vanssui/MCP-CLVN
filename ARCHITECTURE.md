@@ -10,7 +10,7 @@ flowchart LR
   UI --> R[Scheduler 8972] --> X[Dedicated browser session 8932]
 ```
 
-The app bundles its runtime. First launch provisions a writable runtime under the current user. The wizard configures user services, not system daemons. Runtime revision 2.1.3.3 is separate from application version 1.2.3. Storage is shared with previous versions. Finish active jobs before upgrading. Never run two setup assistants in parallel.
+The app bundles its runtime. First launch provisions a writable runtime under the current user. The wizard configures user services, not system daemons. Runtime revision 2.1.3.4 is separate from application version 1.2.4. Storage is shared with previous versions. Finish active jobs before upgrading. Never run two setup assistants in parallel.
 
 The terminal has the user's privileges; browser tools operate in a signed-in profile. Configure only trusted clients. Keep local ports private. Local readiness is not proof of end-to-end connectivity. Confirm with the two calls in the README.
 

@@ -1,4 +1,6 @@
-MCP CLVN 1.2.3 · Apple silicon · macOS 14+
+MCP CLVN 1.2.4 · Apple silicon · macOS 14+
+
+Optional auto-start. After configuring both channels, open First Connection → step 7 → Enable auto-start. At your next macOS login, both tunnels, the browser service and proxy start in the background without the app window. macOS retries after an abnormal exit. Stop lasts until Start or the next login. To opt out, choose Disable auto-start at step 7 and log in again. The local terminal service and dashboard are separate. Upgrading from 1.2.3? Check step 7 without creating new keys. If disabled, check step 4 and macOS background permissions. AI assistants: ask the owner before enabling background access.
 1. Drag MCP CLVN to Applications and open the installed copy.
 2. This build is not notarized. If macOS cannot verify the developer, compare SHA-256 with the release. Only if you trust the source, use Open Anyway for MCP CLVN if offered in Privacy & Security. Stop on malware or damage warnings. Do not disable system security.
 3. Choose EN → Get started → Setup. You need Secure MCP Tunnels in OpenAI Platform and custom MCP connections in chat. Use separate tunnel IDs for Terminal and browser.

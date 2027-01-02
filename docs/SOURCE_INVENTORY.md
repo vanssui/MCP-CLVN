@@ -8,20 +8,20 @@
 |---|---:|---|
 | `native/InteractiveButtonStyle.swift` | 64 | `08284ca1bdd73660` |
 | `native/Messaging.swift` | 648 | `2e8b5907d3c735ce` |
-| `native/OnboardingView.swift` | 2145 | `9b1b5cab538320fe` |
+| `native/OnboardingView.swift` | 2160 | `193def73397d3675` |
 | `native/ScheduledMessages.swift` | 1007 | `07776e2790cb7bd5` |
 | `native/SkillsView.swift` | 210 | `6d823c9060eabe26` |
 | `native/TunnelHelp.swift` | 194 | `0da17b3c84d09ca4` |
 | `native/TunnelSettings.swift` | 498 | `a66556d3fab7e408` |
 | `native/main.swift` | 609 | `1223fbf21eda3529` |
 | `onboarding/browser_compat.py` | 140 | `bee9096940cbbc9d` |
-| `onboarding/cli.py` | 64 | `6cc9e7d3640abe42` |
+| `onboarding/cli.py` | 65 | `a45f250a3fb5bdd4` |
 | `onboarding/diagnostics.py` | 310 | `5ce1e0e91f76833c` |
 | `onboarding/runtime_provision.py` | 726 | `217ed408e34b241a` |
-| `onboarding/setup_engine.py` | 931 | `e1e7d2127c25b30c` |
+| `onboarding/setup_engine.py` | 992 | `fd4c2417f2730553` |
 | `onboarding/tests/test_runtime_provision.py` | 826 | `db6c0e4d361f5533` |
 | `onboarding/tests/test_setup_engine.py` | 377 | `d6aef4c52822b439` |
-| `scripts/build_release_dmg.py` | 418 | `a84eb12c5819159b` |
+| `scripts/build_release_dmg.py` | 418 | `7a1b9579824c1e33` |
 | `scripts/dev_preview_macos.sh` | 247 | `09d754053d3352a7` |
 | `scripts/dev_sync_playwright_seed.py` | 77 | `237fefdcf3b29d7a` |
 | `scripts/dev_sync_runtime.py` | 124 | `519410b67ea0cb70` |
@@ -162,6 +162,7 @@
 | `tests/test_docs_release.py` | 66 | `7b1c188986385b27` |
 | `tests/test_documentation.py` | 78 | `ed9979cfcfd1240f` |
 | `tests/test_license.py` | 38 | `2e7b0ef227782b62` |
+| `tests/test_login_start.py` | 77 | `b99f7d0ec71f94d5` |
 | `tests/test_onboarding_diagnostics.py` | 120 | `6d1d34b78ae813ac` |
 | `tests/test_onboarding_safety.py` | 99 | `db216b80b8ba5aac` |
 | `tests/test_runtime_upgrade.py` | 173 | `bb510ccb505217fb` |
@@ -170,6 +171,6 @@
 | `tools/sync_readme.py` | 23 | `fa026188f89f64b8` |
 | `windows/app/runtime.cjs` | 287 | `1c1feefc0e2a0468` |
 
-Всего файлов в выбранном source-only срезе: **163**.
+Всего файлов в выбранном source-only срезе: **164**.
 
 Важно: отсутствие файла в этом инвентаре не доказывает отсутствие выполняемого кода где-либо на диске. Исторические или генерируемые компоненты намеренно исключены; для публичного исходного архива требуется отдельный полный аудит tree.

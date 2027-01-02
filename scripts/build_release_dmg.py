@@ -359,7 +359,7 @@ def make_dmg(app: Path, version: str, identity: str | None,
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", default="1.2.3", help="App version (for example 2.0.1)")
+    parser.add_argument("--version", default="1.2.4", help="App version (for example 2.0.1)")
     parser.add_argument("--developer-id", help="Valid Developer ID Application identity")
     parser.add_argument("--notary-profile", help="Existing notarytool Keychain profile for Apple")
     args = parser.parse_args()
@@ -381,7 +381,7 @@ def main() -> None:
     copy_sources(runtime)
     unpack_binaries(NODE, PYTHON, TUNNEL, runtime)
     (runtime / "release-manifest.json").write_text(
-        json.dumps({"version": "2.1.3.3", "platform": "macos-arm64",
+        json.dumps({"version": "2.1.3.4", "platform": "macos-arm64",
                     "bundled": ["node", "python", "tunnel-client", "playwright"]},
                    indent=2) + "\n")
     app = BUILD / "MCP CLVN.app"

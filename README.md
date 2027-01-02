@@ -1,6 +1,6 @@
 # MCP CLVN
 
-**[Скачать для Mac · Apple Silicon · DMG](https://github.com/vanssui/MCP-CLVN/releases/download/v1.2.3/MCP-CLVN-1.2.3-macos-arm64.dmg)** · [SHA-256](https://github.com/vanssui/MCP-CLVN/releases/download/v1.2.3/SHA256SUMS.txt)
+**[Скачать для Mac · Apple Silicon · DMG](https://github.com/vanssui/MCP-CLVN/releases/download/v1.2.4/MCP-CLVN-1.2.4-macos-arm64.dmg)** · [SHA-256](https://github.com/vanssui/MCP-CLVN/releases/download/v1.2.4/SHA256SUMS.txt)
 
 Бесплатно · Без сборки из исходников · [Первый запуск](#первый-запуск)
 
@@ -10,14 +10,16 @@
 
 MCP CLVN подключает терминал и Chrome на твоём Mac к чату. На карте видно, где остановилась связь: локальная служба, браузер, прокси или туннель. Для каждого канала есть отдельное управление.
 
-**Apple Silicon · macOS 14+ · тестовая версия 1.2.3**
+**Apple Silicon · macOS 14+ · тестовая версия 1.2.4**
 Проверено на MacBook Air M2. Для работы нужны интернет, доступ к пользовательским MCP-подключениям в чате и права на Secure MCP Tunnels в OpenAI Platform. Для браузера нужен Google Chrome. Приложение не предоставляет учётную запись или ключи.
 
 ![MCP CLVN · Network](assets/network.png)
 
+**Автозапуск по желанию.** После подключения обоих каналов откройте «Первое подключение» → шаг 7 → «Включить автозапуск». При следующем входе в macOS терминальный туннель, браузер, прокси и его туннель запустятся в фоне, даже если окно закрыто. При сбое macOS попробует запустить процесс заново. «Стоп» действует до ручного запуска или нового входа. Для постоянного отключения выберите «Отключить автозапуск» на шаге 7 и войдите в macOS заново. Локальная служба терминала и панель управляются отдельно. После обновления с 1.2.3 не создавайте новые ключи: откройте шаг 7 и проверьте настройку. Если кнопка недоступна, проверьте шаг 4 и разрешения фоновых служб macOS. При установке с помощью ИИ не включайте фоновый доступ без согласия владельца.
+
 ## Где скачать MCP CLVN
 
-На странице проекта открой **Releases → 1.2.3 → Assets** и выбери **MCP-CLVN-1.2.3-macos-arm64.dmg**. Архивы Source code предназначены для разработки. Если DMG ещё нет в Releases, сборка не опубликована.
+На странице проекта открой **Releases → 1.2.4 → Assets** и выбери **MCP-CLVN-1.2.4-macos-arm64.dmg**. Архивы Source code предназначены для разработки. Если DMG ещё нет в Releases, сборка не опубликована.
 
 ## Установка для обычного пользователя
 
@@ -34,8 +36,8 @@ MCP CLVN подключает терминал и Chrome на твоём Mac к 
 (
   set -eu
   cd "$(mktemp -d "$HOME/Downloads/CLVN.XXXXXX")"
-  base='https://github.com/vanssui/MCP-CLVN/releases/download/v1.2.3/'
-  dmg='MCP-CLVN-1.2.3-macos-arm64.dmg'
+  base='https://github.com/vanssui/MCP-CLVN/releases/download/v1.2.4/'
+  dmg='MCP-CLVN-1.2.4-macos-arm64.dmg'
   curl --proto '=https' --proto-redir '=https' -fsSL "$base$dmg" -o "$dmg"
   curl --proto '=https' --proto-redir '=https' -fsSL "${base}SHA256SUMS.txt" -o SHA256SUMS.txt
   expected=$(awk -v file="$dmg" 'NF==2 && $2==file {print $1}' SHA256SUMS.txt)

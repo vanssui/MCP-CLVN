@@ -632,6 +632,66 @@ class SetupEngine:
             raise SetupError("Переключение на Extension не завершено. Прежний режим восстановлен.") from None
         return {"mode": "extension", "verified": True, "background": True}
 
+    def _login_files(self):
+        folder = self.home / "Library/LaunchAgents"
+        if folder.is_symlink() or folder.resolve() != self.home.resolve() / "Library/LaunchAgents":
+            raise SetupError("Unsafe LaunchAgents directory")
+        files = {}
+        for label in ("com.chatterminalhub.tunnel", "com.mcphub.playwright.browser",
+                      "com.mcphub.playwright.proxy", "com.mcphub.playwright.tunnel"):
+            path = folder / (label + ".plist")
+            if path.is_symlink() or not path.is_file() or path.stat().st_uid != os.getuid():
+                raise SetupError("Missing or unsafe service: " + label)
+            raw = path.read_bytes()
+            cfg = plistlib.loads(raw)
+            if (not isinstance(cfg, dict) or cfg.get("Label") != label or
+                    (cfg.get("EnvironmentVariables") or {}).get("MCPGO_INSTALL_ROOT") != str(self.root)):
+                raise SetupError("Foreign service: " + label)
+            files[path] = (raw, cfg)
+        return files
+
+    def _login_state(self):
+        try:
+            values = [cfg for _, cfg in self._login_files().values()]
+            if all(x.get("RunAtLoad") is True and x.get("KeepAlive") == {"SuccessfulExit": False} for x in values):
+                return "on"
+            if all(x.get("RunAtLoad") is False and x.get("KeepAlive") is False for x in values):
+                return "off"
+            return "custom"
+        except (OSError, ValueError, SetupError, plistlib.InvalidFileException, AttributeError):
+            return "unavailable"
+
+    def login_start(self, data: dict) -> dict:
+        enabled = data.get("enabled")
+        if data.get("confirmed") is not True or type(enabled) is not bool:
+            raise SetupError("Confirm the login preference first")
+        if not self.read_state().get("localServicesInstalled"):
+            raise SetupError("Install local services first")
+        files = self._login_files()
+        changed = []
+        def replace(path, raw):
+            fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".clvn-")
+            try:
+                with os.fdopen(fd, "wb") as stream:
+                    stream.write(raw)
+                os.replace(tmp, path)
+            finally:
+                Path(tmp).unlink(missing_ok=True)
+        try:
+            for path, (raw, cfg) in files.items():
+                if path.is_symlink() or path.read_bytes() != raw:
+                    raise SetupError("Service changed during setup")
+                cfg.update(RunAtLoad=enabled, KeepAlive={"SuccessfulExit": False} if enabled else False)
+                replace(path, plistlib.dumps(cfg, sort_keys=False))
+                changed.append(path)
+            if self._login_state() != ("on" if enabled else "off"):
+                raise SetupError("Login settings verification failed")
+        except Exception:
+            for path in reversed(changed):
+                replace(path, files[path][0])
+            raise
+        return {"loginStart": self._login_state()}
+
     def status_without_secrets(self) -> dict:
         state = self.read_state()
         return {
@@ -649,6 +709,7 @@ class SetupEngine:
                 "keyRecoveryAttempted": bool((state.get("runtimeProvision") or {}).get("keyRecoveryAttempted")),
             },
             "localConfigured": state.get("localConfigured", False),
+            "loginStart": self._login_state(),
             "localServicesInstalled": state.get("localServicesInstalled", False),
             "chatgpt": state.get("chatgpt", {}),
             "preflight": self.preflight(), "browserCompatibility": browser_check("chrome"),
